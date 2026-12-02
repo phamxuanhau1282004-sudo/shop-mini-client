@@ -72,3 +72,26 @@ export function groupByCategory(
       {}
     );
 }
+// Tìm kiếm sản phẩm theo tên có dấu hoặc không dấu
+export const searchProducts = (
+  items: Product[],
+  keyword: string
+): Product[] => {
+
+  // Chuẩn hóa từ khóa người dùng nhập
+  const key = normalizeText(keyword);
+
+  // Lọc sản phẩm theo tên đã chuẩn hóa
+  return items.filter((p) =>
+    normalizeText(p.name).includes(key)
+  );
+};
+// Chuẩn hóa chuỗi tiếng Việt để tìm kiếm không dấu
+export const normalizeText = (text: string): string => {
+  return text
+    .toLowerCase()                 // Chuyển thành chữ thường
+    .normalize("NFD")              // Tách chữ cái và dấu
+    .replace(/[\u0300-\u036f]/g, "") // Loại bỏ dấu tiếng Việt
+    .replace(/đ/g, "d")            // Chuyển đ thành d
+    .trim();                       // Xóa khoảng trắng hai đầu
+};
