@@ -18,7 +18,7 @@ import type { Product } from "./data/products";
 // Import các hàm xử lý sản phẩm từ Lab 2
 import {
   filterProducts,
-  getCategories
+  getCategories,
 } from "./utils/product";
 
 import type { SortOrder } from "./utils/product";
@@ -28,7 +28,7 @@ import {
   addToCart,
   countItems,
   removeFromCart,
-  updateQuantity
+  updateQuantity,
 } from "./utils/cart";
 
 import type { CartItem } from "./utils/cart";
@@ -39,84 +39,102 @@ import "./App.css";
 function App() {
 
   // ==========================================
-  // 1. KHAI BÁO 5 STATE
+  // 1. KHAI BÁO STATE
   // ==========================================
 
-  // Danh sách sản phẩm trong giỏ hàng
+  // State 1: Danh sách sản phẩm trong giỏ hàng
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  // Từ khóa tìm kiếm sản phẩm
+  // State 2: Từ khóa tìm kiếm
   const [keyword, setKeyword] = useState("");
 
-  // Danh mục đang được chọn
+  // State 3: Danh mục đang được chọn
   const [category, setCategory] = useState("");
 
-  // Kiểu sắp xếp sản phẩm
+  // State 4: Kiểu sắp xếp sản phẩm
   const [sort, setSort] = useState<SortOrder | "">("");
 
-  // Trạng thái mở hoặc đóng giỏ hàng
+  // State 5: Trạng thái mở hoặc đóng giỏ hàng
   const [showCart, setShowCart] = useState(false);
+
+  // State 6: Chỉ hiển thị sản phẩm còn hàng
+  // Bài tập 2
+  const [inStockOnly, setInStockOnly] = useState(false);
 
 
   // ==========================================
   // 2. XỬ LÝ DANH SÁCH SẢN PHẨM
   // ==========================================
 
-  // Lọc sản phẩm theo các state hiện tại
-  const visibleProducts = filterProducts(products, {
-    keyword,
-    category: category || undefined,
-    sort: sort || undefined,
-  });
+  // Bài tập 2: Lọc sản phẩm còn hàng
+  // Nếu checkbox được chọn thì chỉ lấy stock > 0
+  // Nếu không được chọn thì lấy toàn bộ sản phẩm
+  const availableProducts = inStockOnly
+    ? products.filter((p) => p.stock > 0)
+    : products;
 
-  // Sản phẩm giá tối đa 300.000 đ từ Lab 2
+  // Tìm kiếm, lọc danh mục và sắp xếp sản phẩm
+  const visibleProducts = filterProducts(
+    availableProducts,
+    {
+      keyword,
+      category: category || undefined,
+      sort: sort || undefined,
+    }
+  );
+
+  // Danh sách sản phẩm giá tối đa 300.000 đ
   const cheapProducts = filterProducts(products, {
     maxPrice: 300000,
-    sort: "asc"
+    sort: "asc",
   });
 
-  // Sản phẩm điện tử từ Lab 2
+  // Danh sách sản phẩm thuộc danh mục Điện tử
   const electronics = filterProducts(products, {
-    category: "Điện tử"
+    category: "Điện tử",
   });
 
-  // Sản phẩm sắp hết hàng từ Lab 2
+  // Danh sách sản phẩm sắp hết hàng
   const lowStockProducts = products.filter(
     (p) => p.stock >= 1 && p.stock <= 5
   );
 
-  // Kiểm tra người dùng đang tìm kiếm,
-  // lọc danh mục hoặc sắp xếp hay không
+  // Kiểm tra người dùng có đang tìm kiếm,
+  // lọc, sắp xếp hoặc chọn checkbox không
   const isFiltering =
     keyword.trim() !== "" ||
     category !== "" ||
-    sort !== "";
+    sort !== "" ||
+    inStockOnly;
 
 
   // ==========================================
-  // 3. CÁC HÀM XỬ LÝ SỰ KIỆN
+  // 3. CÁC HÀM XỬ LÝ GIỎ HÀNG
   // ==========================================
 
-  // Thêm sản phẩm vào giỏ hàng
+  // Hàm thêm sản phẩm vào giỏ hàng
   const handleAdd = (product: Product) => {
 
     // Không cho thêm sản phẩm hết hàng
     if (product.stock <= 0) return;
 
-    // Cập nhật giỏ hàng từ state trước đó
+    // Cập nhật giỏ hàng dựa trên state trước đó
     setCart((prev) => {
 
-      // Tìm sản phẩm đã tồn tại trong giỏ
+      // Kiểm tra sản phẩm đã tồn tại trong giỏ
       const existing = prev.find(
         (item) => item.product.id === product.id
       );
 
-      // Không cho thêm vượt quá số lượng tồn kho
-      if (existing && existing.quantity >= product.stock) {
+      // Không cho thêm vượt số lượng tồn kho
+      if (
+        existing &&
+        existing.quantity >= product.stock
+      ) {
         return prev;
       }
 
-      // Sử dụng lại hàm addToCart của Lab 2
+      // Sử dụng hàm addToCart từ Lab 2
       return addToCart(prev, product);
     });
 
@@ -125,7 +143,7 @@ function App() {
   };
 
 
-  // Thay đổi số lượng sản phẩm trong giỏ
+  // Hàm tăng hoặc giảm số lượng sản phẩm
   const handleChangeQuantity = (
     productId: number,
     quantity: number
@@ -133,39 +151,45 @@ function App() {
 
     setCart((prev) => {
 
-      // Tìm sản phẩm cần thay đổi
+      // Tìm sản phẩm trong giỏ hàng
       const item = prev.find(
         (p) => p.product.id === productId
       );
 
-      // Không cập nhật nếu sản phẩm không tồn tại
+      // Không xử lý nếu sản phẩm không tồn tại
       if (!item) return prev;
 
-      // Giới hạn số lượng tối đa bằng tồn kho
+      // Giới hạn số lượng bằng tồn kho
       const safeQuantity = Math.min(
         quantity,
         item.product.stock
       );
 
-      // Sử dụng hàm updateQuantity của Lab 2
+      // Cập nhật số lượng bằng hàm của Lab 2
       return updateQuantity(
         prev,
         productId,
         safeQuantity
       );
-
     });
   };
 
 
-  // Xóa sản phẩm khỏi giỏ hàng
+  // Hàm xóa một sản phẩm khỏi giỏ hàng
   const handleRemove = (productId: number) => {
 
-    // Sử dụng hàm removeFromCart của Lab 2
+    // Sử dụng hàm removeFromCart từ Lab 2
     setCart((prev) =>
       removeFromCart(prev, productId)
     );
+  };
 
+
+  // Bài tập 1: Hàm xóa toàn bộ giỏ hàng
+  const handleClear = () => {
+
+    // Cập nhật giỏ hàng thành mảng rỗng
+    setCart([]);
   };
 
 
@@ -176,7 +200,7 @@ function App() {
   return (
     <>
 
-      {/* Header nhận tổng số lượng sản phẩm */}
+      {/* Header hiển thị số lượng trong giỏ */}
       <Header
         cartCount={countItems(cart)}
         onCartClick={() =>
@@ -186,10 +210,10 @@ function App() {
 
       <main>
 
-        {/* Giữ nguyên Banner của Lab 1 */}
+        {/* Banner từ Lab 1 */}
         <Banner />
 
-        {/* Giữ nguyên danh mục của Lab 1 */}
+        {/* Danh mục sản phẩm từ Lab 1 */}
         <CategoryList />
 
         <div id="products" className="product-sections">
@@ -203,20 +227,23 @@ function App() {
             onKeywordChange={setKeyword}
             onCategoryChange={setCategory}
             onSortChange={setSort}
+            inStockOnly={inStockOnly}
+            onInStockOnlyChange={setInStockOnly}
           />
 
           {/* Danh sách sản phẩm chính */}
           <ProductList
-            title={isFiltering
-              ? "Kết quả tìm kiếm"
-              : "Sản phẩm nổi bật"
+            title={
+              isFiltering
+                ? "Kết quả tìm kiếm"
+                : "Sản phẩm nổi bật"
             }
             items={visibleProducts}
             onAdd={handleAdd}
           />
 
-          {/* Giữ các khu vực sản phẩm của Lab 2 */}
-          {/* Chỉ hiển thị khi không tìm kiếm hoặc lọc */}
+          {/* Giữ nguyên các khu vực sản phẩm Lab 2 */}
+          {/* Chỉ hiển thị khi không sử dụng bộ lọc */}
           {!isFiltering && (
             <>
 
@@ -245,17 +272,18 @@ function App() {
 
       </main>
 
-      {/* Chỉ hiển thị CartPanel khi showCart = true */}
+      {/* Chỉ hiển thị giỏ hàng khi showCart = true */}
       {showCart && (
         <CartPanel
           items={cart}
           onChangeQuantity={handleChangeQuantity}
           onRemove={handleRemove}
           onClose={() => setShowCart(false)}
+          onClear={handleClear}
         />
       )}
 
-      {/* Giữ nguyên Footer */}
+      {/* Footer từ Lab 1 */}
       <Footer />
 
     </>

@@ -1,36 +1,41 @@
 
 import type { SortOrder } from "../utils/product";
 
-// Khai báo props nhận từ App
+// Khai báo các props nhận từ App
 type Props = {
-
   // Từ khóa tìm kiếm
   keyword: string;
 
   // Danh mục đang được chọn
   category: string;
 
-  // Kiểu sắp xếp: asc, desc hoặc mặc định
+  // Kiểu sắp xếp sản phẩm
   sort: SortOrder | "";
 
-  // Danh sách các danh mục
+  // Danh sách danh mục
   categories: string[];
 
-  // Callback cập nhật từ khóa
+  // Hàm cập nhật từ khóa
   onKeywordChange: (value: string) => void;
 
-  // Callback cập nhật danh mục
+  // Hàm cập nhật danh mục
   onCategoryChange: (value: string) => void;
 
-  // Callback cập nhật kiểu sắp xếp
+  // Hàm cập nhật kiểu sắp xếp
   onSortChange: (value: SortOrder | "") => void;
+
+  // Bài tập 2: Trạng thái checkbox
+  inStockOnly: boolean;
+
+  // Hàm cập nhật trạng thái checkbox
+  onInStockOnlyChange: (value: boolean) => void;
 };
 
 export default function SearchBar(props: Props) {
   return (
     <div className="container search-bar">
 
-      {/* Ô nhập từ khóa tìm kiếm */}
+      {/* Ô nhập từ khóa tìm kiếm sản phẩm */}
       <input
         type="text"
         placeholder="Tìm sản phẩm..."
@@ -47,19 +52,16 @@ export default function SearchBar(props: Props) {
           props.onCategoryChange(e.target.value)
         }
       >
-
-        {/* Chuỗi rỗng đại diện cho tất cả danh mục */}
         <option value="">
           Tất cả danh mục
         </option>
 
-        {/* Tạo các lựa chọn từ danh sách danh mục */}
+        {/* Duyệt danh sách danh mục */}
         {props.categories.map((c) => (
           <option key={c} value={c}>
             {c}
           </option>
         ))}
-
       </select>
 
       {/* Danh sách lựa chọn sắp xếp */}
@@ -82,8 +84,20 @@ export default function SearchBar(props: Props) {
         <option value="desc">
           Giá giảm dần
         </option>
-
       </select>
+
+      {/* Bài tập 2: Checkbox lọc sản phẩm còn hàng */}
+      <label className="stock-filter">
+        <input
+          type="checkbox"
+          checked={props.inStockOnly}
+          onChange={(e) =>
+            props.onInStockOnlyChange(e.target.checked)
+          }
+        />
+
+        Chỉ hiện sản phẩm còn hàng
+      </label>
 
     </div>
   );

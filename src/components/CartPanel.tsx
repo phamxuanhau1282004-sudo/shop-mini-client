@@ -3,38 +3,36 @@ import type { CartItem } from "../utils/cart";
 import { calcTotal } from "../utils/cart";
 import { formatPrice } from "../utils/format";
 
-// Khai báo props nhận từ App
+// Khai báo các props nhận từ App
 type Props = {
-
   // Danh sách sản phẩm trong giỏ hàng
   items: CartItem[];
 
-  // Callback thay đổi số lượng sản phẩm
-  onChangeQuantity: (
-    productId: number,
-    quantity: number
-  ) => void;
+  // Hàm thay đổi số lượng sản phẩm
+  onChangeQuantity: (productId: number, quantity: number) => void;
 
-  // Callback xóa một sản phẩm
+  // Hàm xóa một sản phẩm
   onRemove: (productId: number) => void;
 
-  // Callback đóng giỏ hàng
+  // Hàm đóng giỏ hàng
   onClose: () => void;
+
+  // Hàm xóa toàn bộ giỏ hàng - Bài tập 1
+  onClear: () => void;
 };
 
 export default function CartPanel({
   items,
   onChangeQuantity,
   onRemove,
-  onClose
+  onClose,
+  onClear,
 }: Props) {
-
   return (
     <aside className="cart-panel">
 
       {/* Phần đầu giỏ hàng */}
       <div className="cart-head">
-
         <h2>Giỏ hàng</h2>
 
         {/* Nút đóng giỏ hàng */}
@@ -45,47 +43,51 @@ export default function CartPanel({
         >
           ×
         </button>
-
       </div>
 
       {/* Kiểm tra giỏ hàng có rỗng không */}
       {items.length === 0 ? (
 
-        <p className="empty">
-          Giỏ hàng đang trống.
-        </p>
+        /* Bài tập 3: Giao diện khi giỏ hàng trống */
+        <div className="cart-empty">
+
+          {/* Biểu tượng giỏ hàng */}
+          <span className="cart-empty-icon">🛒</span>
+
+          <p className="empty">
+            Giỏ hàng đang trống.
+          </p>
+
+          {/* Đóng giỏ hàng để tiếp tục mua sắm */}
+          <button
+            className="btn"
+            onClick={onClose}
+          >
+            Tiếp tục mua sắm
+          </button>
+        </div>
 
       ) : (
 
+        /* Hiển thị danh sách sản phẩm trong giỏ */
         <ul className="cart-list">
 
-          {/* Duyệt từng sản phẩm trong giỏ hàng */}
           {items.map(({ product, quantity }) => (
+            <li key={product.id} className="cart-item">
 
-            <li
-              key={product.id}
-              className="cart-item"
-            >
-
-              {/* Thông tin sản phẩm */}
+              {/* Tên và giá sản phẩm */}
               <div>
                 <strong>{product.name}</strong>
-
-                <p>
-                  {formatPrice(product.price)}
-                </p>
+                <p>{formatPrice(product.price)}</p>
               </div>
 
-              {/* Điều chỉnh số lượng */}
+              {/* Khu vực tăng giảm số lượng */}
               <div className="qty">
 
-                {/* Giảm số lượng đi 1 */}
+                {/* Nút giảm số lượng */}
                 <button
                   onClick={() =>
-                    onChangeQuantity(
-                      product.id,
-                      quantity - 1
-                    )
+                    onChangeQuantity(product.id, quantity - 1)
                   }
                 >
                   −
@@ -94,16 +96,11 @@ export default function CartPanel({
                 {/* Số lượng hiện tại */}
                 <span>{quantity}</span>
 
-                {/* Tăng số lượng lên 1 */}
+                {/* Nút tăng số lượng */}
                 <button
                   onClick={() =>
-                    onChangeQuantity(
-                      product.id,
-                      quantity + 1
-                    )
+                    onChangeQuantity(product.id, quantity + 1)
                   }
-
-                  // Khóa nút nếu đã đạt tồn kho
                   disabled={quantity >= product.stock}
                 >
                   +
@@ -111,7 +108,7 @@ export default function CartPanel({
 
               </div>
 
-              {/* Xóa sản phẩm khỏi giỏ */}
+              {/* Nút xóa một sản phẩm */}
               <button
                 className="link-btn"
                 onClick={() => onRemove(product.id)}
@@ -120,22 +117,28 @@ export default function CartPanel({
               </button>
 
             </li>
-
           ))}
 
         </ul>
-
       )}
 
-      {/* Hiển thị tổng tiền giỏ hàng */}
+      {/* Bài tập 1: Nút xóa toàn bộ giỏ hàng */}
+      {/* Chỉ hiển thị khi giỏ hàng có sản phẩm */}
+      {items.length > 0 && (
+        <button
+          className="clear-cart-btn"
+          onClick={onClear}
+        >
+          Xóa hết
+        </button>
+      )}
+
+      {/* Tính và hiển thị tổng tiền */}
       <div className="cart-total">
-
         <span>Tổng cộng</span>
-
         <strong>
           {formatPrice(calcTotal(items))}
         </strong>
-
       </div>
 
     </aside>
