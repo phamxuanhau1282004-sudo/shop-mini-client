@@ -1943,3 +1943,104 @@ main {
     font-size: 80px;
   }
 }
+/* Khu vực sản phẩm tương tự */
+.related-products {
+  margin-top: 40px;
+}
+
+.related-products .container {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.related-products .product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 768px) {
+  .related-products .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Nút xóa toàn bộ tại trang giỏ hàng */
+.cart-summary .clear-cart-btn {
+  margin: 0;
+  padding: 12px 20px;
+
+  color: #dc2626;
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-summary .clear-cart-btn:hover {
+  background: #fee2e2;
+}
+
+/* ==========================================
+   LAB 4 - BÀI TẬP 7.2
+   SẢN PHẨM TƯƠNG TỰ
+========================================== */
+
+/* Khung chứa sản phẩm tương tự */
+.related-products {
+  margin-top: 40px;
+  padding-top: 25px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Điều chỉnh container bên trong */
+.related-products .container {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+/* Tiêu đề sản phẩm tương tự */
+.related-products .section-title {
+  margin-bottom: 25px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* Hiển thị 3 sản phẩm trên một hàng */
+.related-products .product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Hiệu ứng khi rê chuột vào sản phẩm */
+.related-products .product-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.related-products .product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Màn hình máy tính bảng */
+@media (max-width: 768px) {
+  .related-products .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .related-products .section-title {
+    font-size: 20px;
+  }
+}
+
+/* Màn hình điện thoại nhỏ */
+@media (max-width: 480px) {
+  .related-products .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
