@@ -12,6 +12,9 @@ export default function CartPage() {
     count,
     changeQuantity,
     remove,
+  
+    // Bài tập 3: Hàm xóa toàn bộ giỏ hàng
+    clear,
   } = useCart();
 
 
@@ -162,7 +165,13 @@ export default function CartPage() {
         <Link to="/">
           ← Tiếp tục mua sắm
         </Link>
-
+        {/* Bài tập 3: Nút xóa hết giỏ hàng */}
+        <button
+        className="clear-cart-btn"
+        onClick={clear}
+        >
+        Xóa hết
+        </button>
         <div className="cart-summary-total">
 
           <span>

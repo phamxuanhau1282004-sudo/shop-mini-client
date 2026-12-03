@@ -10,6 +10,7 @@ import ProductDetailPage from "./pages/ProductDetailPage";
 import CartPage from "./pages/CartPage";
 import AboutPage from "./pages/AboutPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import CategoryPage from "./pages/CategoryPage";
 
 // Import CSS
 import "./App.css";
@@ -35,6 +36,12 @@ function App() {
 
         {/* Trang giới thiệu */}
         <Route path="about" element={<AboutPage />} />
+
+        {/* Bài tập 1: Trang sản phẩm theo danh mục */}
+        <Route
+          path="category/:name"
+          element={<CategoryPage />}
+        />
 
         {/* Trang lỗi 404 */}
         <Route path="*" element={<NotFoundPage />} />

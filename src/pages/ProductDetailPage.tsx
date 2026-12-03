@@ -253,15 +253,29 @@ export default function ProductDetailPage() {
     <div className="container detail-page">
 
       {/* Đường dẫn điều hướng */}
-      <div className="breadcrumb">
+      {/* Breadcrumb điều hướng trang chi tiết */}
+        <div className="breadcrumb">
 
-        <Link to="/">Trang chủ</Link>
+        {/* Quay về trang chủ */}
+        <Link to="/">
+        Trang chủ
+        </Link>
 
-        <span> / </span>
+        <span>›</span>
 
+        {/* Chuyển đến danh mục sản phẩm */}
+        <Link
+        to={`/category/${encodeURIComponent(product.category)}`}
+        >
+        {product.category}
+        </Link>
+
+        <span>›</span>
+
+        {/* Tên sản phẩm đang xem */}
         <span>{product.name}</span>
 
-      </div>
+        </div>
 
 
       {/* =====================================
