@@ -9,20 +9,32 @@ export type CartItem = {
 export function addToCart(
   cart: CartItem[],
   product: Product,
-  quantity = 1
+  quantity: number = 1
 ): CartItem[] {
+
+  // Kiểm tra số lượng hợp lệ
+  if (!Number.isInteger(quantity) || quantity <= 0) {
+    return cart;
+  }
+
+  // Kiểm tra sản phẩm đã có trong giỏ
   const existing = cart.find(
     (item) => item.product.id === product.id
   );
 
+  // Nếu đã có thì tăng số lượng
   if (existing) {
     return cart.map((item) =>
       item.product.id === product.id
-        ? { ...item, quantity: item.quantity + quantity }
+        ? {
+            ...item,
+            quantity: item.quantity + quantity,
+          }
         : item
     );
   }
 
+  // Nếu chưa có thì thêm sản phẩm mới
   return [...cart, { product, quantity }];
 }
 

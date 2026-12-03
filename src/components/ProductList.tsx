@@ -1,17 +1,16 @@
-
 import ProductCard from "./ProductCard";
 import type { Product } from "../data/products";
 
-// Khai báo các props nhận từ App
+// Không cần prop onAdd vì đã sử dụng Context
 type Props = {
   title: string;
   items: Product[];
-
-  // Callback thêm sản phẩm vào giỏ
-  onAdd: (product: Product) => void;
 };
 
-export default function ProductList({ title, items, onAdd }: Props) {
+export default function ProductList({
+  title,
+  items,
+}: Props) {
   return (
     <section className="container">
 
@@ -20,10 +19,9 @@ export default function ProductList({ title, items, onAdd }: Props) {
         {title} <small>({items.length})</small>
       </h2>
 
-      {/* Kiểm tra danh sách có sản phẩm không */}
+      {/* Thông báo khi không có kết quả */}
       {items.length === 0 ? (
 
-        // Thông báo khi tìm kiếm không có kết quả
         <p className="empty">
           Không tìm thấy sản phẩm phù hợp.
         </p>
@@ -32,17 +30,15 @@ export default function ProductList({ title, items, onAdd }: Props) {
 
         <div className="product-grid">
 
-          {/* Duyệt qua danh sách sản phẩm */}
+          {/* Hiển thị từng sản phẩm */}
           {items.map((p) => (
             <ProductCard
               key={p.id}
               product={p}
-              onAdd={onAdd}
             />
           ))}
 
         </div>
-
       )}
 
     </section>

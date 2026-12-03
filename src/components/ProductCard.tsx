@@ -1,29 +1,45 @@
+import { Link } from "react-router";
 
 import type { Product } from "../data/products";
 import { formatPrice } from "../utils/format";
+import { useCart } from "../hooks/useCart";
 
-// Khai báo các props nhận từ component cha
+// Không còn nhận callback onAdd
 type Props = {
   product: Product;
-
-  // Hàm callback thêm sản phẩm vào giỏ hàng
-  onAdd: (product: Product) => void;
 };
 
-// Nhận sản phẩm và hàm onAdd thông qua props
-export default function ProductCard({ product, onAdd }: Props) {
+export default function ProductCard({ product }: Props) {
 
-  // Kiểm tra sản phẩm đã hết hàng chưa
+  // Lấy hàm thêm sản phẩm và giỏ hàng từ Context
+  const { add, items } = useCart();
+
+  // Kiểm tra tồn kho
   const outOfStock = product.stock <= 0;
 
-  // Kiểm tra sản phẩm sắp hết hàng
-  const lowStock = product.stock >= 1 && product.stock <= 5;
+  const lowStock =
+    product.stock >= 1 && product.stock <= 5;
+
+  // Tìm số lượng sản phẩm đã có trong giỏ
+  const quantityInCart =
+    items.find(
+      (item) => item.product.id === product.id
+    )?.quantity ?? 0;
+
+  // Kiểm tra giỏ hàng đã đạt tồn kho chưa
+  const reachedLimit =
+    quantityInCart >= product.stock;
 
   return (
     <div className="product-card">
 
-      {/* Hình ảnh sản phẩm */}
-      <img src={product.image} alt={product.name} />
+      {/* Bấm ảnh để xem chi tiết */}
+      <Link to={`/products/${product.id}`}>
+        <img
+          src={product.image}
+          alt={product.name}
+        />
+      </Link>
 
       <div className="product-body">
 
@@ -32,15 +48,17 @@ export default function ProductCard({ product, onAdd }: Props) {
           {product.category}
         </span>
 
-        {/* Tên sản phẩm */}
-        <h3>{product.name}</h3>
+        {/* Bấm tên để xem chi tiết */}
+        <Link to={`/products/${product.id}`}>
+          <h3>{product.name}</h3>
+        </Link>
 
-        {/* Giá sản phẩm đã được định dạng */}
+        {/* Giá sản phẩm */}
         <p className="product-price">
           {formatPrice(product.price)}
         </p>
 
-        {/* Hiển thị trạng thái tồn kho */}
+        {/* Giữ trạng thái tồn kho của Lab 1 */}
         {outOfStock ? (
           <span className="badge-out">
             Hết hàng
@@ -55,13 +73,17 @@ export default function ProductCard({ product, onAdd }: Props) {
           </span>
         )}
 
-        {/* Nút thêm sản phẩm vào giỏ hàng */}
+        {/* Thêm sản phẩm thông qua Context */}
         <button
           className="btn"
-          disabled={outOfStock}
-          onClick={() => onAdd(product)}
+          disabled={outOfStock || reachedLimit}
+          onClick={() => add(product)}
         >
-          {outOfStock ? "Hết hàng" : "Thêm vào giỏ"}
+          {outOfStock
+            ? "Hết hàng"
+            : reachedLimit
+              ? "Đã đạt tồn kho"
+              : "Thêm vào giỏ"}
         </button>
 
       </div>

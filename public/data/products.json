@@ -1,0 +1,236 @@
+[
+  {
+    "id": 1,
+    "name": "Áo thun basic",
+    "price": 150000,
+    "image": "/images/ao-thun.jpg",
+    "category": "Thời trang",
+    "stock": 12,
+    "description": "Áo thun basic thuộc danh mục Thời trang."
+  },
+  {
+    "id": 2,
+    "name": "Quần jean slim",
+    "price": 420000,
+    "image": "/images/quan-jean.jpg",
+    "category": "Thời trang",
+    "stock": 5,
+    "description": "Quần jean slim thuộc danh mục Thời trang."
+  },
+  {
+    "id": 7,
+    "name": "Áo sơ mi trắng",
+    "price": 250000,
+    "image": "/images/ao-so-mi.jpg",
+    "category": "Thời trang",
+    "stock": 15,
+    "description": "Áo sơ mi trắng thuộc danh mục Thời trang."
+  },
+  {
+    "id": 8,
+    "name": "Áo khoác hoodie",
+    "price": 350000,
+    "image": "/images/ao-hoodie.jpg",
+    "category": "Thời trang",
+    "stock": 10,
+    "description": "Áo khoác hoodie thuộc danh mục Thời trang."
+  },
+  {
+    "id": 9,
+    "name": "Quần short nam",
+    "price": 180000,
+    "image": "/images/quan-short.jpg",
+    "category": "Thời trang",
+    "stock": 20,
+    "description": "Quần short nam thuộc danh mục Thời trang."
+  },
+  {
+    "id": 10,
+    "name": "Áo polo nam",
+    "price": 220000,
+    "image": "/images/ao-polo.jpg",
+    "category": "Thời trang",
+    "stock": 8,
+    "description": "Áo polo nam thuộc danh mục Thời trang."
+  },
+  {
+    "id": 11,
+    "name": "Giày sneaker trắng",
+    "price": 450000,
+    "image": "/images/giay-sneaker.jpg",
+    "category": "Thời trang",
+    "stock": 0,
+    "description": "Giày sneaker trắng thuộc danh mục Thời trang."
+  },
+  {
+    "id": 3,
+    "name": "Tai nghe Bluetooth",
+    "price": 690000,
+    "image": "/images/tai-nghe.jpg",
+    "category": "Điện tử",
+    "stock": 0,
+    "description": "Tai nghe Bluetooth thuộc danh mục Điện tử."
+  },
+  {
+    "id": 6,
+    "name": "Chuột không dây",
+    "price": 245000,
+    "image": "/images/chuot.jpg",
+    "category": "Điện tử",
+    "stock": 15,
+    "description": "Chuột không dây thuộc danh mục Điện tử."
+  },
+  {
+    "id": 12,
+    "name": "Bàn phím cơ RGB",
+    "price": 750000,
+    "image": "/images/ban-phim.jpg",
+    "category": "Điện tử",
+    "stock": 10,
+    "description": "Bàn phím cơ RGB thuộc danh mục Điện tử."
+  },
+  {
+    "id": 13,
+    "name": "Loa Bluetooth",
+    "price": 490000,
+    "image": "/images/loa-bluetooth.jpg",
+    "category": "Điện tử",
+    "stock": 12,
+    "description": "Loa Bluetooth thuộc danh mục Điện tử."
+  },
+  {
+    "id": 14,
+    "name": "Sạc dự phòng 10000mAh",
+    "price": 320000,
+    "image": "/images/sac-du-phong.jpg",
+    "category": "Điện tử",
+    "stock": 18,
+    "description": "Sạc dự phòng 10000mAh thuộc danh mục Điện tử."
+  },
+  {
+    "id": 15,
+    "name": "Webcam Full HD 1080p",
+    "price": 550000,
+    "image": "/images/webcam.jpg",
+    "category": "Điện tử",
+    "stock": 6,
+    "description": "Webcam Full HD 1080p thuộc danh mục Điện tử."
+  },
+  {
+    "id": 16,
+    "name": "Màn hình máy tính 24 inch",
+    "price": 2490000,
+    "image": "/images/man-hinh.jpg",
+    "category": "Điện tử",
+    "stock": 4,
+    "description": "Màn hình máy tính 24 inch thuộc danh mục Điện tử."
+  },
+  {
+    "id": 4,
+    "name": "Bình giữ nhiệt 500ml",
+    "price": 185000,
+    "image": "/images/binh-nuoc.jpg",
+    "category": "Gia dụng",
+    "stock": 20,
+    "description": "Bình giữ nhiệt 500ml thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 17,
+    "name": "Nồi cơm điện 1.8L",
+    "price": 890000,
+    "image": "/images/noi-com-dien.jpg",
+    "category": "Gia dụng",
+    "stock": 8,
+    "description": "Nồi cơm điện 1.8L thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 18,
+    "name": "Ấm siêu tốc 1.5L",
+    "price": 250000,
+    "image": "/images/am-sieu-toc.jpg",
+    "category": "Gia dụng",
+    "stock": 15,
+    "description": "Ấm siêu tốc 1.5L thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 19,
+    "name": "Máy xay sinh tố",
+    "price": 650000,
+    "image": "/images/may-xay-sinh-to.jpg",
+    "category": "Gia dụng",
+    "stock": 10,
+    "description": "Máy xay sinh tố thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 20,
+    "name": "Nồi chiên không dầu 5L",
+    "price": 1590000,
+    "image": "/images/noi-chien.jpg",
+    "category": "Gia dụng",
+    "stock": 0,
+    "description": "Nồi chiên không dầu 5L thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 21,
+    "name": "Quạt điện để bàn",
+    "price": 390000,
+    "image": "/images/quat-dien.jpg",
+    "category": "Gia dụng",
+    "stock": 12,
+    "description": "Quạt điện để bàn thuộc danh mục Gia dụng."
+  },
+  {
+    "id": 5,
+    "name": "Balo laptop 15 inch",
+    "price": 550000,
+    "image": "/images/balo.jpg",
+    "category": "Phụ kiện",
+    "stock": 8,
+    "description": "Balo laptop 15 inch thuộc danh mục Phụ kiện."
+  },
+  {
+    "id": 22,
+    "name": "Ví da nam",
+    "price": 190000,
+    "image": "/images/vi-da.jpg",
+    "category": "Phụ kiện",
+    "stock": 15,
+    "description": "Ví da nam thuộc danh mục Phụ kiện."
+  },
+  {
+    "id": 23,
+    "name": "Đồng hồ đeo tay",
+    "price": 650000,
+    "image": "/images/dong-ho.jpg",
+    "category": "Phụ kiện",
+    "stock": 7,
+    "description": "Đồng hồ đeo tay thuộc danh mục Phụ kiện."
+  },
+  {
+    "id": 24,
+    "name": "Kính mát thời trang",
+    "price": 250000,
+    "image": "/images/kinh-mat.jpg",
+    "category": "Phụ kiện",
+    "stock": 10,
+    "description": "Kính mát thời trang thuộc danh mục Phụ kiện."
+  },
+  {
+    "id": 25,
+    "name": "Thắt lưng da nam",
+    "price": 180000,
+    "image": "/images/that-lung.jpg",
+    "category": "Phụ kiện",
+    "stock": 20,
+    "description": "Thắt lưng da nam thuộc danh mục Phụ kiện."
+  },
+  {
+    "id": 26,
+    "name": "Túi đeo chéo",
+    "price": 290000,
+    "image": "/images/tui-deo-cheo.jpg",
+    "category": "Phụ kiện",
+    "stock": 0,
+    "description": "Túi đeo chéo thuộc danh mục Phụ kiện."
+  }
+]

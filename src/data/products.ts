@@ -1,11 +1,15 @@
+// Khai báo kiểu dữ liệu sản phẩm
 export type Product = {
-    id: number;
-    name: string;
-    price: number;
-    image: string;
-    category: string;
-    stock: number;
-  };
+  id: number;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  stock: number;
+
+  // Lab 4: Mô tả chi tiết sản phẩm
+  description?: string;
+};
   
   export const products: Product[] = [
     // ================= THỜI TRANG =================
