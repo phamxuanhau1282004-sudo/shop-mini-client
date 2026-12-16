@@ -46,7 +46,15 @@ import {
     image: "",
     description: "",
   };
-  
+  // Các lựa chọn sắp xếp danh mục
+    type CategorySort =
+    | "newest"
+    | "oldest"
+    | "name_asc"
+    | "name_desc"
+    | "products_desc"
+    | "products_asc";
+
   // Component trang quản lý danh mục
   export default function AdminCategoriesPage() {
   
@@ -57,6 +65,10 @@ import {
     // Từ khóa tìm kiếm
     const [keyword, setKeyword] = useState("");
   
+    // Trạng thái sắp xếp danh mục
+    const [sort, setSort] =
+    useState<CategorySort>("newest");
+
     // Trạng thái Modal
     const [mode, setMode] =
       useState<ModalMode>(null);
@@ -374,22 +386,77 @@ import {
     };
   
     // ==========================================
-    // 9. LỌC DANH MỤC THEO TỪ KHÓA
-    // ==========================================
-  
-    const normalize = (value: string) =>
-      value
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d");
-  
-    const filteredCategories =
-      categories.filter((category) =>
-        normalize(category.name).includes(
-          normalize(keyword.trim())
-        )
+// 9. TÌM KIẾM VÀ SẮP XẾP DANH MỤC
+// ==========================================
+
+// Chuẩn hóa chuỗi để tìm kiếm không dấu
+const normalize = (value: string) =>
+value
+  .toLowerCase()
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/đ/g, "d");
+
+// Lọc và sắp xếp danh mục
+const filteredCategories = categories
+
+// Lọc theo tên danh mục
+.filter((category) =>
+  normalize(category.name).includes(
+    normalize(keyword.trim())
+  )
+)
+
+// Sắp xếp theo lựa chọn
+.sort((a, b) => {
+
+  switch (sort) {
+
+    // Tên danh mục A-Z
+    case "name_asc":
+      return a.name.localeCompare(
+        b.name,
+        "vi"
       );
+
+    // Tên danh mục Z-A
+    case "name_desc":
+      return b.name.localeCompare(
+        a.name,
+        "vi"
+      );
+
+    // Danh mục cũ nhất
+    case "oldest":
+      return (
+        new Date(a.createdAt).getTime() -
+        new Date(b.createdAt).getTime() ||
+        a.id - b.id
+      );
+
+    // Danh mục nhiều sản phẩm nhất
+    case "products_desc":
+      return (
+        b.productCount - a.productCount
+      );
+
+    // Danh mục ít sản phẩm nhất
+    case "products_asc":
+      return (
+        a.productCount - b.productCount
+      );
+
+    // Danh mục mới nhất
+    case "newest":
+    default:
+      return (
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime() ||
+        b.id - a.id
+      );
+  }
+
+});
   
     // Trạng thái chỉ xem
     const readOnly = mode === "view";
@@ -449,16 +516,94 @@ import {
         {/* Danh sách danh mục */}
         <div className="pxh-crud-card">
   
-          {/* Tìm kiếm */}
-          <input
-            className="pxh-crud-search"
-            placeholder="Tìm kiếm danh mục..."
-            aria-label="Tìm kiếm danh mục"
-            value={keyword}
-            onChange={(e) =>
-              setKeyword(e.target.value)
-            }
-          />
+          {/* Thanh tìm kiếm và sắp xếp */}
+<div className="pxh-crud-toolbar">
+
+{/* Khung tìm kiếm */}
+<div className="pxh-search-wrapper">
+
+  {/* Icon tìm kiếm */}
+  <span
+    className="pxh-search-icon"
+    aria-hidden="true"
+  >
+    🔍
+  </span>
+
+  {/* Ô nhập từ khóa */}
+  <input
+    className="pxh-crud-search"
+    type="text"
+    placeholder="Tìm kiếm danh mục..."
+    aria-label="Tìm kiếm danh mục"
+    value={keyword}
+    onChange={(e) =>
+      setKeyword(e.target.value)
+    }
+  />
+
+  {/* Nút xóa toàn bộ từ khóa */}
+  {keyword.length > 0 && (
+
+    <button
+      className="pxh-search-clear"
+      type="button"
+      title="Xóa từ khóa"
+      aria-label="Xóa từ khóa tìm kiếm"
+      onClick={() => setKeyword("")}
+    >
+      ×
+    </button>
+
+  )}
+
+</div>
+
+{/* Bộ sắp xếp danh mục */}
+<select
+  className="pxh-crud-sort"
+  aria-label="Sắp xếp danh mục"
+  value={sort}
+  onChange={(e) =>
+    setSort(e.target.value as CategorySort)
+  }
+>
+
+  <option value="newest">
+    Mới nhất
+  </option>
+
+  <option value="oldest">
+    Cũ nhất
+  </option>
+
+  <option value="name_asc">
+    Tên A - Z
+  </option>
+
+  <option value="name_desc">
+    Tên Z - A
+  </option>
+
+  <option value="products_desc">
+    Nhiều sản phẩm nhất
+  </option>
+
+  <option value="products_asc">
+    Ít sản phẩm nhất
+  </option>
+
+</select>
+
+</div>
+
+{/* Tổng số kết quả tìm kiếm */}
+{!loading && (
+<p className="pxh-crud-result">
+  Tìm thấy <strong>{filteredCategories.length}</strong>
+  {" "}danh mục
+</p>
+)}
   
           {/* Trạng thái đang tải */}
           {loading ? (
