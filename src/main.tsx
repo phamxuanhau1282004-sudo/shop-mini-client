@@ -10,6 +10,10 @@ import { CartProvider } from "./context/CartContext";
 import "./index.css";
 import App from "./App";
 
+// Import Provider xác thực
+import { AuthProvider }
+  from "./context/AuthContext";
+
 // Khởi tạo ứng dụng React
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -17,12 +21,20 @@ createRoot(document.getElementById("root")!).render(
     {/* Cho phép ứng dụng điều hướng nhiều trang */}
     <BrowserRouter>
 
-      {/* Chia sẻ giỏ hàng cho toàn bộ ứng dụng */}
-      <CartProvider>
-        <App />
-      </CartProvider>
+  {/* Quản lý đăng nhập và phân quyền */}
+  <AuthProvider>
 
-    </BrowserRouter>
+    {/* Giữ nguyên Provider giỏ hàng của Lab 4 */}
+    <CartProvider>
+
+      {/* Ứng dụng ShopMini */}
+      <App />
+
+    </CartProvider>
+
+  </AuthProvider>
+
+</BrowserRouter>
 
   </StrictMode>
 );

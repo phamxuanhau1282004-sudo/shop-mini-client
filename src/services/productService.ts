@@ -84,3 +84,61 @@ export async function getCategories():
     "Dữ liệu danh mục từ API không hợp lệ"
   );
 }
+// Kiểu dữ liệu thêm hoặc sửa sản phẩm
+export type ProductInput = {
+  name: string;          // Tên sản phẩm
+  price: number;         // Giá bán
+  stock: number;         // Tồn kho
+  categoryId: number;    // Mã danh mục
+  image: string;         // Hình ảnh
+  description: string;   // Mô tả
+};
+
+// ==========================================
+// 1. THÊM SẢN PHẨM
+// ==========================================
+
+export async function createProduct(
+  input: ProductInput
+): Promise<Product> {
+
+  // Gọi POST /api/products
+  const res = await api.post<Product>(
+    "/products",
+    input
+  );
+
+  // Trả về sản phẩm vừa tạo
+  return res.data;
+}
+
+// ==========================================
+// 2. CẬP NHẬT SẢN PHẨM
+// ==========================================
+
+export async function updateProduct(
+  id: number,
+  input: ProductInput
+): Promise<Product> {
+
+  // Gọi PUT /api/products/:id
+  const res = await api.put<Product>(
+    `/products/${id}`,
+    input
+  );
+
+  // Trả về sản phẩm đã cập nhật
+  return res.data;
+}
+
+// ==========================================
+// 3. XÓA SẢN PHẨM
+// ==========================================
+
+export async function deleteProduct(
+  id: number
+): Promise<void> {
+
+  // Gọi DELETE /api/products/:id
+  await api.delete(`/products/${id}`);
+}

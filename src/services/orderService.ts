@@ -35,3 +35,24 @@ export async function getOrderById(
   // Trả về thông tin đơn hàng
   return res.data;
 }
+
+// Kiểu dữ liệu tóm tắt đơn hàng
+export type OrderSummary = {
+  id: number;          // Mã đơn hàng
+  total: number;       // Tổng tiền
+  status: string;      // Trạng thái
+  createdAt: string;   // Ngày đặt
+};
+
+// Hàm lấy danh sách đơn hàng của tài khoản hiện tại
+export async function getMyOrders():
+  Promise<OrderSummary[]> {
+
+  // Gọi API đơn hàng của tôi
+  const res = await api.get<OrderSummary[]>(
+    "/orders/my"
+  );
+
+  // Trả về danh sách đơn hàng
+  return res.data;
+}

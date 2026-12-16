@@ -3654,3 +3654,204 @@ button {
     flex-wrap: wrap;
   }
 }
+/* ==========================================
+   LAB 8 - ĐĂNG NHẬP VÀ ĐĂNG KÝ
+   ========================================== */
+
+   .auth-page {
+    min-height: 65vh;          /* Chiều cao tối thiểu */
+    display: flex;            /* Dùng flexbox */
+    align-items: center;      /* Căn giữa chiều dọc */
+    justify-content: center;  /* Căn giữa chiều ngang */
+    padding: 40px 16px;       /* Khoảng cách khung */
+    box-sizing: border-box;
+  }
+  
+  .auth-form {
+    width: 100%;              /* Chiều rộng linh hoạt */
+    max-width: 440px;         /* Chiều rộng tối đa */
+    background: #ffffff;      /* Nền trắng */
+    padding: 28px;            /* Khoảng cách bên trong */
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;      /* Bo góc */
+    box-shadow: 0 8px 24px #0000000d;
+    box-sizing: border-box;
+  }
+  
+  .auth-form h2 {
+    color: #0f172a;           /* Màu tiêu đề */
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+  
+  .auth-form label,
+  .admin-form label {
+    display: flex;
+    flex-direction: column;  /* Nhãn nằm trên ô nhập */
+    gap: 8px;
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+  
+  .auth-form input,
+  .admin-form input,
+  .admin-form select,
+  .admin-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font: inherit;
+  }
+  
+  .auth-form input:focus,
+  .admin-form input:focus,
+  .admin-form select:focus,
+  .admin-form textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+  }
+  
+  .auth-form .btn {
+    width: 100%;             /* Nút chiếm toàn chiều rộng */
+  }
+  
+  .auth-switch {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+  }
+  
+  .auth-switch a {
+    color: #2563eb;
+    font-weight: 600;
+  }
+  
+  /* ==========================================
+     LAB 8 - HEADER TÀI KHOẢN
+     ========================================== */
+  
+  .hello {
+    font-size: 14px;
+    color: #0f172a;
+  }
+  
+  .login-link {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  
+  .logout-btn {
+    padding: 8px 12px;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  
+  /* ==========================================
+     LAB 8 - ĐƠN HÀNG CỦA TÔI
+     ========================================== */
+  
+  .my-orders {
+    min-height: 60vh;
+    margin: 30px auto;
+  }
+  
+  .my-orders .order-table {
+    background: #ffffff;
+    width: 100%;
+  }
+  
+  /* ==========================================
+     LAB 8 - TRANG QUẢN TRỊ SẢN PHẨM
+     ========================================== */
+  
+  .admin-page {
+    margin: 30px auto;
+  }
+  
+  .admin-form,
+  .admin-list {
+    background: #ffffff;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+  }
+  
+  .admin-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .admin-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .admin-table img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #f1f5f9;
+  }
+  
+  .edit-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  
+  .delete-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  
+  .admin-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .success-message {
+    padding: 12px;
+    color: #15803d;
+    background: #dcfce7;
+    border-radius: 8px;
+  }
+  
+  /* ==========================================
+     LAB 8 - RESPONSIVE
+     ========================================== */
+  
+  @media (max-width: 768px) {
+  
+    /* Chuyển form quản trị thành một cột */
+    .admin-fields {
+      grid-template-columns: 1fr;
+    }
+  
+    /* Giảm padding trên điện thoại */
+    .admin-form,
+    .admin-list,
+    .auth-form {
+      padding: 16px;
+    }
+  }

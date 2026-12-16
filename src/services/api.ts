@@ -12,6 +12,26 @@ export const api = axios.create({
 
 });
 
+// Tên khóa lưu JWT trong localStorage
+export const TOKEN_KEY = "shopmini-token";
+
+// Interceptor chạy trước khi gửi request
+api.interceptors.request.use((config) => {
+
+  // Lấy token từ localStorage
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  // Kiểm tra người dùng đã có token chưa
+  if (token) {
+
+    // Gắn token vào Authorization header
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  // Trả về cấu hình request đã cập nhật
+  return config;
+});
+
 // Hàm chuyển lỗi API thành thông báo dễ hiểu
 export function getErrorMessage(err: unknown): string {
 
