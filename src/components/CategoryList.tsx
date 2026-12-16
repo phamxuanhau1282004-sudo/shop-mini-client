@@ -1,33 +1,42 @@
+// Import Link để điều hướng giữa các trang
 import { Link } from "react-router";
 
-import { products } from "../data/products";
-import { getCategories } from "../utils/product";
+// Import kiểu dữ liệu danh mục từ API
+import type { Category } from "../types/api";
 
-export default function CategoryList() {
+// Khai báo dữ liệu truyền vào component
+type Props = {
+  categories: Category[];
+};
 
-  // Lấy danh sách danh mục không trùng lặp
-  const categories = getCategories(products);
+// Component hiển thị danh mục
+export default function CategoryList({
+  categories,
+}: Props) {
 
   return (
-    <section className="container">
+    <section className="container categories">
 
-      <h2 className="section-title">
-        Danh mục sản phẩm
-      </h2>
+      {/* Tiêu đề danh mục */}
+      <h2>Danh mục sản phẩm</h2>
 
+      {/* Danh sách danh mục */}
       <div className="category-list">
 
-        {/* Duyệt qua từng danh mục */}
+        {/* Duyệt các danh mục từ API */}
         {categories.map((category) => (
 
+          // Chuyển về danh sách sản phẩm thuộc danh mục
           <Link
-            key={category}
+            key={category.id}
             className="category-item"
-            to={`/category/${encodeURIComponent(category)}`}
+            to={`/?categoryId=${category.id}`}
           >
-            {category}
-          </Link>
 
+            {/* Tên danh mục */}
+            {category.name}
+
+          </Link>
         ))}
 
       </div>

@@ -1,6 +1,7 @@
-
+// Import Hook quản lý state và gọi API
 import { useEffect, useState } from "react";
 
+// Import các công cụ điều hướng
 import {
   Link,
   useNavigate,
@@ -10,21 +11,39 @@ import {
 // Import kiểu dữ liệu sản phẩm
 import type { Product } from "../data/products";
 
-// Import các hàm lấy dữ liệu sản phẩm
+// Import các hàm gọi API sản phẩm
 import {
   getProductById,
   getProducts,
 } from "../services/productService";
 
-// Import hàm định dạng giá
+// Import hàm xử lý thông báo lỗi
+import { getErrorMessage } from "../services/api";
+
+// Import hàm định dạng tiền
 import { formatPrice } from "../utils/format";
 
-// Import Hook quản lý giỏ hàng
+// Import Hook sử dụng giỏ hàng
 import { useCart } from "../hooks/useCart";
 
-// Import component hiển thị danh sách sản phẩm
+// Import danh sách sản phẩm
 import ProductList from "../components/ProductList";
 
+// Kiểu dữ liệu kết quả tải sản phẩm
+type DetailResult = {
+  id: string | undefined;
+  product?: Product;
+  error?: string;
+};
+
+// Kiểu dữ liệu sản phẩm liên quan
+type RelatedResult = {
+  id: number;
+  items?: Product[];
+  error?: string;
+};
+
+// Component trang chi tiết
 export default function ProductDetailPage() {
 
   // Lấy ID sản phẩm từ URL
@@ -33,142 +52,125 @@ export default function ProductDetailPage() {
   // Hook điều hướng
   const navigate = useNavigate();
 
-  // Lấy giỏ hàng từ Context
+  // Lấy các chức năng và dữ liệu giỏ hàng
   const { add, items } = useCart();
 
+  // State lưu kết quả tải sản phẩm
+  const [result, setResult] =
+    useState<DetailResult | null>(null);
 
-  // ==========================================
-  // 1. KHAI BÁO STATE
-  // ==========================================
+  // State lưu sản phẩm cùng danh mục
+  const [related, setRelated] =
+    useState<RelatedResult | null>(null);
 
-  // Kết quả tải gắn với ID hiện tại
-  const [result, setResult] = useState<{
-    id: string | undefined;
-    product?: Product;
-    error?: string;
-  } | null>(null);
-
-  // Số lượng sản phẩm muốn mua
+  // State lưu số lượng khách muốn mua
   const [selection, setSelection] = useState({
     id,
     quantity: 1,
   });
 
-  // Khi chuyển ID thì số lượng mặc định về 1
+  // Khi đổi sản phẩm, đặt số lượng mặc định về 1
   const quantity =
-    selection.id === id ? selection.quantity : 1;
-
-  // Bài tập 7.2: State lưu sản phẩm tương tự
-  const [related, setRelated] = useState<{
-    id: string | undefined;
-    items: Product[];
-  }>({
-    id: undefined,
-    items: [],
-  });
-
+    selection.id === id
+      ? selection.quantity
+      : 1;
 
   // ==========================================
-  // 2. GỌI API LẤY SẢN PHẨM THEO ID
+  // 1. GỌI API CHI TIẾT
   // ==========================================
 
   useEffect(() => {
 
+    // Kiểm soát kết quả bất đồng bộ
     let active = true;
 
+    // Gọi API theo ID sản phẩm
     getProductById(Number(id))
 
-      // Lưu sản phẩm tìm được
-      .then((data) => {
+      // Lưu sản phẩm nhận được
+      .then((product) => {
         if (active) {
-          setResult({ id, product: data });
+          setResult({ id, product });
         }
       })
 
-      // Xử lý lỗi
-      .catch((err: Error) => {
+      // Xử lý lỗi từ Backend
+      .catch((err) => {
         if (active) {
-          setResult({ id, error: err.message });
+          setResult({
+            id,
+            error: getErrorMessage(err),
+          });
         }
       });
 
-    // Cleanup khi ID thay đổi
+    // Cleanup khi chuyển sang sản phẩm khác
     return () => {
       active = false;
     };
 
   }, [id]);
 
+  // Chỉ sử dụng dữ liệu của ID hiện tại
+  const product =
+    result?.id === id
+      ? result?.product
+      : undefined;
 
   // ==========================================
-  // 3. BÀI TẬP 7.2 - SẢN PHẨM TƯƠNG TỰ
+  // 2. LẤY SẢN PHẨM CÙNG DANH MỤC
   // ==========================================
 
   useEffect(() => {
 
+    // Chỉ gọi API khi đã có danh mục sản phẩm
+    if (!product || !product.categoryId) return;
+
+    // Kiểm soát kết quả bất đồng bộ
     let active = true;
 
-    // Lấy toàn bộ danh sách sản phẩm
-    getProducts()
+    // Gọi API lấy tối đa 4 sản phẩm cùng danh mục
+    getProducts({
+      categoryId: product.categoryId,
+      limit: 4,
+    })
 
+      // Lưu danh sách sản phẩm cùng danh mục
       .then((data) => {
-
-        // Tìm sản phẩm đang được xem
-        const current = data.find(
-          (p) => p.id === Number(id)
-        );
-
-        // Kiểm tra sản phẩm hiện tại có tồn tại không
-        const relatedProducts = current
-          ? data
-
-              // Lọc sản phẩm cùng danh mục
-              // Loại bỏ sản phẩm đang xem
-              .filter(
-                (p) =>
-                  p.category === current.category &&
-                  p.id !== current.id
-              )
-
-              // Chỉ lấy tối đa 3 sản phẩm
-              .slice(0, 3)
-
-          // Nếu không tìm thấy thì trả về mảng rỗng
-          : [];
-
-        // Cập nhật danh sách sản phẩm tương tự
         if (active) {
           setRelated({
-            id,
-            items: relatedProducts,
+            id: product.id,
+
+            // Loại bỏ sản phẩm đang được xem
+            items: data.items.filter(
+              (item) => item.id !== product.id
+            ),
           });
         }
-
       })
 
-      // Nếu gọi API thất bại
-      .catch(() => {
+      // Xử lý lỗi tải sản phẩm cùng danh mục
+      .catch((err) => {
         if (active) {
           setRelated({
-            id,
-            items: [],
+            id: product.id,
+            error: getErrorMessage(err),
           });
         }
       });
 
-    // Cleanup khi rời trang hoặc thay đổi ID
+    // Cleanup khi đổi sản phẩm
     return () => {
       active = false;
     };
 
-  }, [id]);
-
+  }, [product]);
 
   // ==========================================
-  // 4. KIỂM TRA TRẠNG THÁI
+  // 3. KIỂM TRA TRẠNG THÁI
   // ==========================================
 
-  // Đang tải dữ liệu của ID hiện tại
+  // Hiển thị trạng thái đang tải
   if (!result || result.id !== id) {
     return (
       <p className="container status">
@@ -177,25 +179,17 @@ export default function ProductDetailPage() {
     );
   }
 
-  // Có lỗi khi gọi API
-  if (result.error) {
-    return (
-      <p className="container status error">
-        {result.error}
-      </p>
-    );
-  }
-
-  // Lấy sản phẩm từ kết quả
-  const product = result.product;
-
-  // Không tìm thấy sản phẩm
-  if (!product) {
+  // Hiển thị lỗi hoặc sản phẩm không tồn tại
+  if (result.error || !product) {
     return (
       <div className="container status">
 
-        <h2>Không tìm thấy sản phẩm.</h2>
+        {/* Thông báo lỗi từ Backend */}
+        <p className="error">
+          {result.error || "Không tìm thấy sản phẩm"}
+        </p>
 
+        {/* Quay về trang chủ */}
         <Link to="/">
           ← Về trang chủ
         </Link>
@@ -204,99 +198,114 @@ export default function ProductDetailPage() {
     );
   }
 
+  // Lấy kết quả sản phẩm liên quan đúng với ID hiện tại
+  const relatedResult =
+    related?.id === product.id
+      ? related
+      : null;
 
   // ==========================================
-  // 5. KIỂM TRA SỐ LƯỢNG
+  // 4. KIỂM TRA SỐ LƯỢNG MUA
   // ==========================================
 
-  // Số lượng sản phẩm đã có trong giỏ hàng
+  // Lấy số lượng đã tồn tại trong giỏ hàng
   const quantityInCart =
     items.find(
       (item) => item.product.id === product.id
     )?.quantity ?? 0;
 
-  // Số lượng còn được phép mua
+  // Tính số lượng còn được phép mua
   const remaining = Math.max(
     0,
     product.stock - quantityInCart
   );
 
-  // Kiểm tra số lượng mua có hợp lệ không
+  // Kiểm tra số lượng mua có hợp lệ hay không
   const canBuy =
     Number.isInteger(quantity) &&
     quantity >= 1 &&
     quantity <= remaining;
 
-
   // ==========================================
-  // 6. HÀM MUA NGAY
+  // 5. CÁC HÀM XỬ LÝ GIỎ HÀNG
   // ==========================================
 
+  // Hàm thêm sản phẩm vào giỏ
+  const handleAdd = () => {
+
+    // Không thêm nếu vượt số lượng tồn kho
+    if (!canBuy) return;
+
+    // Thêm sản phẩm vào giỏ hàng
+    add(product, quantity);
+  };
+
+  // Hàm mua ngay
   const handleBuy = () => {
 
-    // Kiểm tra số lượng trước khi mua
+    // Kiểm tra số lượng hợp lệ
     if (!canBuy) return;
 
     // Thêm sản phẩm vào giỏ hàng
     add(product, quantity);
 
-    // Chuyển đến trang giỏ hàng
+    // Chuyển sang trang giỏ hàng
     navigate("/cart");
   };
 
-
   // ==========================================
-  // 7. HIỂN THỊ GIAO DIỆN
+  // 6. HIỂN THỊ GIAO DIỆN
   // ==========================================
 
   return (
     <div className="container detail-page">
 
       {/* Đường dẫn điều hướng */}
-      {/* Breadcrumb điều hướng trang chi tiết */}
-        <div className="breadcrumb">
+      <div className="breadcrumb">
 
-        {/* Quay về trang chủ */}
-        <Link to="/">
-        Trang chủ
-        </Link>
+        <Link to="/">Trang chủ</Link>
 
-        <span>›</span>
+        <span> / </span>
 
-        {/* Chuyển đến danh mục sản phẩm */}
         <Link
-        to={`/category/${encodeURIComponent(product.category)}`}
+          to={
+            product.categoryId
+              ? `/?categoryId=${product.categoryId}`
+              : "/"
+          }
         >
-        {product.category}
+          {product.category}
         </Link>
 
-        <span>›</span>
+        <span> / </span>
 
-        {/* Tên sản phẩm đang xem */}
         <span>{product.name}</span>
 
-        </div>
+      </div>
 
-
-      {/* =====================================
-          THÔNG TIN CHI TIẾT SẢN PHẨM
-      ====================================== */}
-
+      {/* Khung thông tin chi tiết sản phẩm */}
       <div className="detail">
 
         {/* Hình ảnh sản phẩm */}
         <img
-          src={product.image}
+          src={
+            product.image ||
+            "https://placehold.co/400x300?text=ShopMini"
+          }
           alt={product.name}
         />
 
-        {/* Thông tin chi tiết */}
+        {/* Thông tin sản phẩm */}
         <div className="detail-info">
 
-          {/* Bài tập 7.1: Link danh mục sản phẩm */}
+          {/* Danh mục sản phẩm */}
           <Link
             className="product-category"
-            to={`/category/${encodeURIComponent(product.category)}`}
+            to={
+              product.categoryId
+                ? `/?categoryId=${product.categoryId}`
+                : "/"
+            }
           >
             {product.category}
           </Link>
@@ -320,7 +329,7 @@ export default function ProductDetailPage() {
             Còn lại: {product.stock} sản phẩm
           </p>
 
-          {/* Kiểm tra sản phẩm còn hàng hay không */}
+          {/* Kiểm tra tình trạng tồn kho */}
           {product.stock > 0 ? (
 
             <div className="detail-actions">
@@ -340,11 +349,20 @@ export default function ProductDetailPage() {
                 }
               />
 
+              {/* Nút thêm vào giỏ hàng */}
+              <button
+                className="btn"
+                disabled={!canBuy}
+                onClick={handleAdd}
+              >
+                Thêm vào giỏ
+              </button>
+
               {/* Nút mua ngay */}
               <button
                 className="btn"
-                onClick={handleBuy}
                 disabled={!canBuy}
+                onClick={handleBuy}
               >
                 {remaining > 0
                   ? "Mua ngay"
@@ -355,7 +373,7 @@ export default function ProductDetailPage() {
 
           ) : (
 
-            /* Thông báo sản phẩm hết hàng */
+            /* Hiển thị khi sản phẩm hết hàng */
             <span className="badge-out">
               Hết hàng
             </span>
@@ -366,26 +384,35 @@ export default function ProductDetailPage() {
 
       </div>
 
+      {/* Bài tập về nhà: Sản phẩm cùng danh mục */}
+      <section className="related-products">
 
-      {/* =====================================
-          BÀI TẬP 7.2 - SẢN PHẨM TƯƠNG TỰ
-      ====================================== */}
+        {product.categoryId && !relatedResult ? (
 
-      {/* Chỉ hiển thị khi có sản phẩm tương tự */}
-      {related.id === id &&
-        related.items.length > 0 && (
+          <p className="status">
+            Đang tải sản phẩm cùng danh mục...
+          </p>
 
-          <div className="related-products">
+        ) : relatedResult?.error ? (
 
-            {/* Tái sử dụng component ProductList */}
-            <ProductList
-              title="Sản phẩm tương tự"
-              items={related.items}
-            />
+          <p className="error">
+            {relatedResult.error}
+          </p>
 
-          </div>
+        ) : relatedResult?.items?.length ? (
 
-      )}
+          <ProductList
+            title="Sản phẩm cùng danh mục"
+            items={relatedResult.items}
+          />
+
+        ) : (
+
+          <p>Không có sản phẩm cùng danh mục khác.</p>
+
+        )}
+
+      </section>
 
     </div>
   );

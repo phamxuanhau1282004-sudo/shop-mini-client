@@ -1,41 +1,27 @@
+// Import kiểu dữ liệu danh mục và sắp xếp
+import type {
+  Category,
+  ProductSort,
+} from "../types/api";
 
-import type { SortOrder } from "../utils/product";
-
-// Khai báo các props nhận từ App
+// Khai báo dữ liệu truyền vào SearchBar
 type Props = {
-  // Từ khóa tìm kiếm
-  keyword: string;
-
-  // Danh mục đang được chọn
-  category: string;
-
-  // Kiểu sắp xếp sản phẩm
-  sort: SortOrder | "";
-
-  // Danh sách danh mục
-  categories: string[];
-
-  // Hàm cập nhật từ khóa
-  onKeywordChange: (value: string) => void;
-
-  // Hàm cập nhật danh mục
-  onCategoryChange: (value: string) => void;
-
-  // Hàm cập nhật kiểu sắp xếp
-  onSortChange: (value: SortOrder | "") => void;
-
-  // Bài tập 2: Trạng thái checkbox
-  inStockOnly: boolean;
-
-  // Hàm cập nhật trạng thái checkbox
-  onInStockOnlyChange: (value: boolean) => void;
+  keyword: string;                                  // Từ khóa
+  categoryId: string;                               // ID danh mục
+  sort: ProductSort;                                // Kiểu sắp xếp
+  categories: Category[];                          // Danh sách danh mục
+  onKeywordChange: (value: string) => void;         // Đổi từ khóa
+  onCategoryChange: (value: string) => void;        // Đổi danh mục
+  onSortChange: (value: ProductSort) => void;       // Đổi sắp xếp
 };
 
+// Component thanh tìm kiếm
 export default function SearchBar(props: Props) {
+
   return (
     <div className="container search-bar">
 
-      {/* Ô nhập từ khóa tìm kiếm sản phẩm */}
+      {/* Ô tìm kiếm sản phẩm */}
       <input
         type="text"
         placeholder="Tìm sản phẩm..."
@@ -47,57 +33,55 @@ export default function SearchBar(props: Props) {
 
       {/* Danh sách lựa chọn danh mục */}
       <select
-        value={props.category}
+        value={props.categoryId}
         onChange={(e) =>
           props.onCategoryChange(e.target.value)
         }
       >
+
+        {/* Hiển thị tất cả danh mục */}
         <option value="">
           Tất cả danh mục
         </option>
 
-        {/* Duyệt danh sách danh mục */}
-        {props.categories.map((c) => (
-          <option key={c} value={c}>
-            {c}
+        {/* Duyệt danh sách danh mục từ API */}
+        {props.categories.map((category) => (
+          <option
+            key={category.id}
+            value={category.id}
+          >
+            {category.name}
           </option>
         ))}
+
       </select>
 
-      {/* Danh sách lựa chọn sắp xếp */}
+      {/* Danh sách lựa chọn kiểu sắp xếp */}
       <select
         value={props.sort}
         onChange={(e) =>
           props.onSortChange(
-            e.target.value as SortOrder | ""
+            e.target.value as ProductSort
           )
         }
       >
-        <option value="">
-          Sắp xếp mặc định
+
+        {/* Sắp xếp sản phẩm mới nhất */}
+        <option value="newest">
+          Mới nhất
         </option>
 
-        <option value="asc">
+        {/* Sắp xếp giá tăng dần */}
+        <option value="price_asc">
           Giá tăng dần
         </option>
 
-        <option value="desc">
+        {/* Sắp xếp giá giảm dần */}
+        <option value="price_desc">
           Giá giảm dần
         </option>
+
       </select>
-
-      {/* Bài tập 2: Checkbox lọc sản phẩm còn hàng */}
-      <label className="stock-filter">
-        <input
-          type="checkbox"
-          checked={props.inStockOnly}
-          onChange={(e) =>
-            props.onInStockOnlyChange(e.target.checked)
-          }
-        />
-
-        Chỉ hiện sản phẩm còn hàng
-      </label>
 
     </div>
   );

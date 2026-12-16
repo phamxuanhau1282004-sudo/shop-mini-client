@@ -36,7 +36,10 @@ export default function ProductCard({ product }: Props) {
       {/* Bấm ảnh để xem chi tiết */}
       <Link to={`/products/${product.id}`}>
         <img
-          src={product.image}
+          src={
+            product.image ||
+            "https://placehold.co/400x300?text=ShopMini"
+          }
           alt={product.name}
         />
       </Link>

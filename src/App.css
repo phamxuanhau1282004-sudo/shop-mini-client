@@ -3198,3 +3198,459 @@ button {
     font-size: 12px;
   }
 }
+
+/* ==========================================
+   LAB 7 - GHÉP FRONTEND VÀ BACKEND
+========================================== */
+
+
+/* ==========================================
+   1. GIAO DIỆN PHÂN TRANG
+========================================== */
+
+/* Khung điều khiển phân trang */
+.pagination {
+  display: flex;             /* Sắp xếp theo hàng ngang */
+  align-items: center;       /* Căn giữa theo chiều dọc */
+  justify-content: center;   /* Căn giữa theo chiều ngang */
+  gap: 18px;                 /* Khoảng cách phần tử */
+  margin-top: 35px;          /* Khoảng cách với sản phẩm */
+}
+
+/* Các nút chuyển trang */
+.pagination button {
+  min-width: 100px;
+  padding: 10px 18px;
+  background: var(--white);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Hiệu ứng hover nút phân trang */
+.pagination button:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Nút phân trang bị khóa */
+.pagination button:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Hiển thị số trang */
+.pagination span {
+  color: var(--dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   2. NÚT MUA HÀNG TRANG CHI TIẾT
+========================================== */
+
+/* Khu vực thao tác mua hàng */
+.detail-buy {
+  width: 100%;
+}
+
+/* Nút thêm giỏ hàng dạng viền */
+.btn-outline {
+  background: var(--white);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+/* Hiệu ứng nút thêm giỏ */
+.btn-outline:hover:not(:disabled) {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* Khoảng cách giữa hai nhóm thao tác */
+.detail-buy .detail-actions + .detail-actions {
+  margin-top: 18px;
+}
+
+
+/* ==========================================
+   3. BỐ CỤC TRANG CHECKOUT
+========================================== */
+
+/* Khung tổng thể trang đặt hàng */
+.checkout-page {
+  padding-bottom: 35px;
+}
+
+/* Chia thành hai cột */
+.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+/* Form thông tin giao hàng */
+.checkout .form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Tiêu đề thông tin giao hàng */
+.checkout h2 {
+  color: var(--dark);
+  font-size: 22px;
+  font-weight: 750;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Nhãn của từng ô nhập */
+.checkout .form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Định dạng input và textarea */
+.checkout .form input,
+.checkout .form textarea {
+  width: 100%;
+  min-height: 45px;
+  padding: 12px 14px;
+  background: var(--white);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* Cho phép thay đổi chiều cao textarea */
+.checkout .form textarea {
+  resize: vertical;
+}
+
+/* Hiệu ứng khi nhập dữ liệu */
+.checkout .form input:focus,
+.checkout .form textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* Thông báo lỗi của từng ô */
+.checkout .form small.error {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Thông báo lỗi từ Server */
+.checkout .form > .error {
+  padding: 12px 14px;
+  color: var(--danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Nút đặt hàng */
+.checkout .form .btn {
+  min-height: 48px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+
+/* ==========================================
+   4. KHUNG TÓM TẮT ĐƠN HÀNG
+========================================== */
+
+/* Khung bên phải của Checkout */
+.order-summary {
+  padding: 25px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Từng dòng sản phẩm */
+.order-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Hình ảnh sản phẩm */
+.order-summary-item img {
+  flex-shrink: 0;
+  width: 65px;
+  height: 65px;
+  padding: 5px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Khung tên và số lượng sản phẩm */
+.order-summary-item > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tên sản phẩm */
+.order-summary-item strong {
+  color: var(--dark);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+/* Số lượng sản phẩm */
+.order-summary-item p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* Thành tiền từng sản phẩm */
+.order-summary-item > span {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Khu vực tổng tiền */
+.order-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* Giá trị tổng tiền */
+.order-total strong {
+  color: var(--danger);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+/* Nút quay lại giỏ hàng */
+.checkout-back {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   5. TRANG ĐẶT HÀNG THÀNH CÔNG
+========================================== */
+
+/* Giới hạn chiều rộng trang xác nhận */
+.order-success-page {
+  max-width: 1000px;
+}
+
+/* Khung thông báo thành công */
+.success-header {
+  padding: 40px 25px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+/* Biểu tượng dấu tích xanh */
+.success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 20px;
+  background: #dcfce7;
+  color: #16a34a;
+  border-radius: 50%;
+  font-size: 45px;
+  font-weight: 800;
+}
+
+/* Tiêu đề thông báo */
+.success-header h1 {
+  margin: 0 0 12px;
+  color: var(--dark);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+/* Dòng mã đơn hàng */
+.success-header p {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+/* Trạng thái đơn hàng */
+.order-status {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 6px 14px;
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Khung thông tin đơn hàng */
+.order-info {
+  margin-top: 24px;
+  padding: 25px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Tiêu đề từng khu vực */
+.order-info h2 {
+  margin-bottom: 18px;
+  padding-left: 12px;
+  color: var(--dark);
+  border-left: 4px solid var(--primary);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* Các dòng thông tin người nhận */
+.order-info p {
+  margin-bottom: 10px;
+  color: var(--text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* Chiều rộng bảng chi tiết đơn hàng */
+.order-info .cart-table {
+  min-width: 500px;
+}
+
+/* Nút tiếp tục mua sắm */
+.continue-shopping {
+  width: fit-content;
+  margin: 25px auto 0;
+  padding: 12px 28px;
+}
+
+
+/* ==========================================
+   6. TRẠNG THÁI LỖI
+========================================== */
+
+/* Thông báo lỗi chung */
+.error {
+  color: var(--danger);
+}
+
+/* Link quay lại trong trang báo lỗi */
+.status > a {
+  display: inline-block;
+  margin-top: 15px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   7. RESPONSIVE
+========================================== */
+
+/* Giao diện máy tính bảng */
+@media (max-width: 1024px) {
+
+  /* Checkout chuyển thành một cột */
+  .checkout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Giao diện điện thoại */
+@media (max-width: 768px) {
+
+  /* Giảm khoảng cách trong các khung */
+  .checkout .form,
+  .order-summary,
+  .order-info {
+    padding: 18px;
+  }
+
+  /* Thu nhỏ tiêu đề thành công */
+  .success-header h1 {
+    font-size: 25px;
+  }
+
+  /* Thu nhỏ tổng tiền */
+  .order-total strong {
+    font-size: 22px;
+  }
+
+  /* Cho phép hai nút mua hàng xuống dòng */
+  .detail-buy .detail-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Giao diện điện thoại nhỏ */
+@media (max-width: 480px) {
+
+  /* Thu hẹp khoảng cách phân trang */
+  .pagination {
+    gap: 10px;
+  }
+
+  /* Thu nhỏ nút phân trang */
+  .pagination button {
+    min-width: 75px;
+    padding: 9px 12px;
+  }
+
+  /* Thu nhỏ hình ảnh đơn hàng */
+  .order-summary-item img {
+    width: 50px;
+    height: 50px;
+  }
+
+  /* Cho phép giá xuống dòng nếu thiếu chỗ */
+  .order-summary-item {
+    flex-wrap: wrap;
+  }
+}

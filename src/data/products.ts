@@ -1,14 +1,13 @@
 // Khai báo kiểu dữ liệu sản phẩm
 export type Product = {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-  category: string;
-  stock: number;
-
-  // Lab 4: Mô tả chi tiết sản phẩm
-  description?: string;
+  id: number;           // Mã sản phẩm
+  name: string;         // Tên sản phẩm
+  price: number;        // Giá bán
+  image: string;        // Đường dẫn hình ảnh
+  category: string;     // Tên danh mục
+  categoryId?: number;  // ID danh mục từ MySQL - Lab 7
+  stock: number;        // Số lượng tồn kho
+  description?: string; // Mô tả sản phẩm
 };
   
   export const products: Product[] = [

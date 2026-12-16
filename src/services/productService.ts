@@ -1,40 +1,86 @@
+// Import Axios instance dùng chung
+import { api } from "./api";
+
+// Import kiểu dữ liệu sản phẩm
 import type { Product } from "../data/products";
 
-// Đường dẫn API giả lập
-const DATA_URL = "/data/products.json";
+// Import các kiểu dữ liệu API
+import type {
+  Category,
+  ProductPage,
+  ProductQuery,
+} from "../types/api";
 
 // ==========================================
-// 1. LẤY TOÀN BỘ SẢN PHẨM
+// 1. LẤY DANH SÁCH SẢN PHẨM
 // ==========================================
 
-export async function getProducts(): Promise<Product[]> {
+export async function getProducts(
+  query: ProductQuery = {}
+): Promise<ProductPage> {
 
-  // Gửi yêu cầu lấy dữ liệu
-  const res = await fetch(DATA_URL);
+  // Gọi API lấy danh sách sản phẩm
+  const res = await api.get<ProductPage>(
+    "/products",
+    { params: query }
+  );
 
-  // Kiểm tra lỗi phản hồi
-  if (!res.ok) {
-    throw new Error(
-      `Không tải được danh sách sản phẩm (${res.status})`
-    );
-  }
-
-  // Chuyển dữ liệu JSON sang mảng Product
-  return res.json();
+  // Trả về dữ liệu phân trang
+  return res.data;
 }
 
-
 // ==========================================
-// 2. LẤY SẢN PHẨM THEO ID
+// 2. LẤY CHI TIẾT SẢN PHẨM
 // ==========================================
 
 export async function getProductById(
   id: number
-): Promise<Product | undefined> {
+): Promise<Product> {
 
-  // Lấy toàn bộ danh sách
-  const products = await getProducts();
+  // Gọi API lấy sản phẩm theo ID
+  const res = await api.get<Product>(
+    `/products/${id}`
+  );
 
-  // Tìm sản phẩm có ID tương ứng
-  return products.find((p) => p.id === id);
+  // Trả về thông tin sản phẩm
+  return res.data;
+}
+
+// ==========================================
+// 3. LẤY DANH SÁCH DANH MỤC
+// ==========================================
+
+export async function getCategories():
+  Promise<Category[]> {
+
+  // Gọi API lấy danh sách danh mục
+  const res = await api.get("/categories");
+
+  // Lấy dữ liệu từ Backend
+  const data = res.data;
+
+  // Kiểm tra Backend trả về mảng trực tiếp
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  // Kiểm tra Backend trả về đối tượng chứa items
+  if (Array.isArray(data?.items)) {
+    return data.items;
+  }
+
+  // Kiểm tra Backend trả về đối tượng chứa data
+  if (Array.isArray(data?.data)) {
+    return data.data;
+  }
+
+  // Kiểm tra Backend trả về đối tượng chứa categories
+  if (Array.isArray(data?.categories)) {
+    return data.categories;
+  }
+
+  // Báo lỗi nếu cấu trúc dữ liệu không hợp lệ
+  throw new Error(
+    "Dữ liệu danh mục từ API không hợp lệ"
+  );
 }

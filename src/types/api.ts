@@ -1,0 +1,63 @@
+// Import kiểu dữ liệu sản phẩm
+import type { Product } from "../data/products";
+
+// Kiểu dữ liệu danh mục
+export type Category = {
+  id: number;       // Mã danh mục
+  name: string;     // Tên danh mục
+};
+
+// Kiểu sắp xếp sản phẩm
+export type ProductSort =
+  | "newest"       // Sản phẩm mới nhất
+  | "price_asc"    // Giá tăng dần
+  | "price_desc";  // Giá giảm dần
+
+// Kiểu dữ liệu điều kiện truy vấn sản phẩm
+export type ProductQuery = {
+  keyword?: string;       // Từ khóa tìm kiếm
+  categoryId?: number;    // ID danh mục
+  sort?: ProductSort;     // Kiểu sắp xếp
+  page?: number;          // Trang hiện tại
+  limit?: number;         // Số sản phẩm mỗi trang
+};
+
+// Kiểu dữ liệu phân trang trả về từ API
+export type ProductPage = {
+  items: Product[];       // Danh sách sản phẩm
+  total: number;          // Tổng số sản phẩm
+  page: number;           // Trang hiện tại
+  totalPages: number;     // Tổng số trang
+};
+
+// Kiểu dữ liệu gửi lên khi đặt hàng
+export type OrderInput = {
+  customerName: string;   // Họ tên khách hàng
+  phone: string;          // Số điện thoại
+  address: string;        // Địa chỉ giao hàng
+
+  // Danh sách sản phẩm đặt mua
+  items: {
+    productId: number;    // Mã sản phẩm
+    quantity: number;     // Số lượng mua
+  }[];
+};
+
+// Kiểu dữ liệu đơn hàng nhận từ Backend
+export type Order = {
+  id: number;             // Mã đơn hàng
+  customerName: string;   // Tên khách hàng
+  phone: string;          // Số điện thoại
+  address: string;        // Địa chỉ
+  total: number;          // Tổng tiền đơn hàng
+  status: string;         // Trạng thái đơn hàng
+  createdAt: string;      // Ngày tạo đơn hàng
+
+  // Danh sách chi tiết đơn hàng
+  items: {
+    productId: number;    // Mã sản phẩm
+    name: string;         // Tên sản phẩm
+    quantity: number;     // Số lượng
+    unitPrice: number;    // Đơn giá
+  }[];
+};

@@ -82,7 +82,10 @@ export default function CartPage() {
                     to={`/products/${product.id}`}
                   >
                     <img
-                      src={product.image}
+                      src={
+                        product.image ||
+                        "https://placehold.co/400x300?text=ShopMini"
+                      }
                       alt={product.name}
                     />
 
@@ -179,10 +182,15 @@ export default function CartPage() {
             <strong>{formatPrice(total)}</strong>
           </span>
 
-          {/* Chưa triển khai đặt hàng trong Lab 4 */}
-          <button className="btn" disabled>
-            Đặt hàng (buổi 7)
-          </button>
+          {/* Chuyển sang trang nhập thông tin giao hàng */}
+          {items.length > 0 && (
+            <Link
+              to="/checkout"
+              className="btn"
+            >
+              Đặt hàng
+            </Link>
+          )}
 
         </div>
 
