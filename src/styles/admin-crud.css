@@ -1,0 +1,436 @@
+/* ==========================================
+   SHOP PXH - ADMIN CRUD
+   ========================================== */
+
+   .pxh-crud-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  /* Tiêu đề trang */
+  .pxh-crud-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  
+  .pxh-crud-heading h1 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  
+  .pxh-crud-heading p {
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  /* ==========================================
+     1. NÚT CHỨC NĂNG
+     ========================================== */
+  
+  .pxh-crud-primary,
+  .pxh-crud-secondary {
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .pxh-crud-primary {
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: #fff;
+  }
+  
+  .pxh-crud-primary:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+  
+  .pxh-crud-secondary {
+    background: #fff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  
+  .pxh-crud-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+  
+  /* ==========================================
+     2. KHUNG DANH SÁCH
+     ========================================== */
+  
+  .pxh-crud-card {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0f172a06;
+  }
+  
+  .pxh-crud-search {
+    width: 100%;
+    max-width: 400px;
+    height: 42px;
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+  }
+  
+  .pxh-crud-search:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb15;
+  }
+  
+  /* ==========================================
+     3. BẢNG DỮ LIỆU
+     ========================================== */
+  
+  .pxh-crud-table-wrapper {
+    overflow-x: auto;
+  }
+  
+  .pxh-crud-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+  
+  .pxh-crud-table th {
+    text-align: left;
+    background: #f8fafc;
+    color: #475569;
+    padding: 14px;
+  }
+  
+  .pxh-crud-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .pxh-crud-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  
+  .pxh-category-image,
+  .pxh-category-placeholder {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    background: #f1f5f9;
+    border-radius: 8px;
+  }
+  
+  .pxh-category-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+  }
+  
+  /* ==========================================
+     4. THAO TÁC XEM, SỬA, XÓA
+     ========================================== */
+  
+  .pxh-crud-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .pxh-action-view,
+  .pxh-action-edit,
+  .pxh-action-delete {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .pxh-action-view {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  
+  .pxh-action-edit {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  
+  .pxh-action-delete {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .pxh-crud-page button:disabled,
+  .pxh-crud-modal button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* ==========================================
+     5. MODAL DÙNG CHUNG
+     ========================================== */
+  
+  .pxh-crud-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(580px, calc(100% - 30px));
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    color: #1e293b;
+    box-shadow: 0 20px 80px #00000030;
+    animation: pxh-modal-enter 0.2s ease;
+  }
+  
+  .pxh-crud-modal.wide {
+    width: min(950px, calc(100% - 30px));
+  }
+  
+  .pxh-crud-modal::backdrop {
+    background: #0f172a80;
+    backdrop-filter: blur(2px);
+  }
+  
+  @keyframes pxh-modal-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Header của Modal */
+  .pxh-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+  }
+  
+  .pxh-modal-header h2 {
+    font-size: 20px;
+    color: #0f172a;
+  }
+  
+  .pxh-modal-close {
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  
+  .pxh-modal-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .pxh-modal-body {
+    padding: 24px;
+  }
+  
+  /* ==========================================
+     6. FORM CRUD
+     ========================================== */
+  
+  .pxh-crud-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  
+  .pxh-crud-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+  
+  .pxh-crud-form input:not([type="file"]),
+  .pxh-crud-form textarea,
+  .pxh-crud-form select {
+    width: 100%;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 400;
+  }
+  
+  .pxh-crud-form input:focus,
+  .pxh-crud-form textarea:focus,
+  .pxh-crud-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb15;
+  }
+  
+  .pxh-crud-form textarea {
+    resize: vertical;
+  }
+  
+  /* ==========================================
+     7. UPLOAD HÌNH ẢNH
+     ========================================== */
+  
+  .pxh-upload-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .pxh-upload-field strong {
+    font-size: 14px;
+    color: #334155;
+  }
+  
+  .pxh-upload-empty {
+    width: 100%;
+    padding: 28px 12px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #64748b;
+    text-align: center;
+    font-size: 32px;
+  }
+  
+  .pxh-upload-empty p {
+    font-size: 14px;
+  }
+  
+  .pxh-upload-preview {
+    width: 180px;
+    height: 150px;
+    object-fit: contain;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+  }
+  
+  .pxh-upload-field input[type="file"] {
+    width: 100%;
+    color: #64748b;
+    font-size: 13px;
+  }
+  
+  .pxh-upload-field input::file-selector-button {
+    border: none;
+    padding: 10px 14px;
+    margin-right: 12px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  
+  .pxh-upload-field small {
+    color: #64748b;
+  }
+  
+  /* ==========================================
+     8. FOOTER MODAL
+     ========================================== */
+  
+  .pxh-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .pxh-category-details {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 14px;
+    color: #475569;
+    font-size: 13px;
+  }
+  
+  /* ==========================================
+     9. THÔNG BÁO
+     ========================================== */
+  
+  .pxh-crud-success,
+  .pxh-crud-error {
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-crud-success {
+    color: #15803d;
+    background: #dcfce7;
+  }
+  
+  .pxh-crud-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+  
+  .pxh-crud-empty {
+    padding: 40px;
+    text-align: center;
+    color: #64748b;
+  }
+  
+  /* ==========================================
+     10. RESPONSIVE
+     ========================================== */
+  
+  @media (max-width: 600px) {
+    .pxh-crud-heading {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .pxh-crud-card,
+    .pxh-modal-body {
+      padding: 15px;
+    }
+  
+    .pxh-crud-heading h1 {
+      font-size: 22px;
+    }
+  
+    .pxh-modal-header {
+      padding: 15px;
+    }
+  }

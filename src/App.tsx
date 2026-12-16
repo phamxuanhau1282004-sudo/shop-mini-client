@@ -31,6 +31,9 @@ import DashboardPage
 import AdminProductsPage
   from "./pages/admin/AdminProductsPage";
 
+import AdminCategoriesPage
+  from "./pages/admin/AdminCategoriesPage";
+
 // Import CSS chung
 import "./App.css";
 
@@ -163,13 +166,10 @@ export default function App() {
         />
 
         {/* Quản lý danh mục */}
+        {/* Quản lý danh mục */}
         <Route
           path="categories"
-          element={
-            <AdminComingSoon
-              title="Quản lý danh mục"
-            />
-          }
+          element={<AdminCategoriesPage />}
         />
 
         {/* Quản lý sản phẩm */}
