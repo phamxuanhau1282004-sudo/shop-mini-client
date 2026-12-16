@@ -1,32 +1,32 @@
 // Import hàm tạo Context
 import { createContext } from "react";
 
-// Import kiểu dữ liệu người dùng
+// Import kiểu dữ liệu User
 import type { User } from "../types/auth";
 
-// Khai báo dữ liệu AuthContext
+// Khai báo kiểu dữ liệu AuthContext
 export type AuthContextValue = {
-
-  // Người dùng đang đăng nhập
+  // Người dùng hiện tại
   user: User | null;
 
   // Trạng thái kiểm tra đăng nhập
   loading: boolean;
 
-  // Hàm đăng nhập
+  // Đăng nhập có tùy chọn ghi nhớ
   login: (
     email: string,
-    password: string
+    password: string,
+    remember?: boolean
   ) => Promise<User>;
 
-  // Hàm đăng ký
+  // Đăng ký tài khoản
   register: (
     fullName: string,
     email: string,
     password: string
   ) => Promise<User>;
 
-  // Hàm đăng xuất
+  // Đăng xuất
   logout: () => void;
 };
 

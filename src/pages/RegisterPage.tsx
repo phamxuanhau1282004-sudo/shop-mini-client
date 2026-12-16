@@ -1,11 +1,13 @@
-// Import Hook quản lý state
+// Import Hook React
 import { useState } from "react";
-
-// Import kiểu sự kiện form
 import type { FormEvent } from "react";
 
 // Import công cụ điều hướng
-import { Link, useNavigate } from "react-router";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router";
 
 // Import Hook xác thực
 import { useAuth } from "../hooks/useAuth";
@@ -13,46 +15,72 @@ import { useAuth } from "../hooks/useAuth";
 // Import hàm xử lý lỗi
 import { getErrorMessage } from "../services/api";
 
+// Import component dùng chung
+import AuthLayout from "../components/AuthLayout";
+import PasswordInput from "../components/PasswordInput";
+
 // Component đăng ký tài khoản
 export default function RegisterPage() {
-
-  // Lấy hàm đăng ký
   const { register } = useAuth();
-
-  // Hook điều hướng
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // State lưu họ tên
+  // Trang cần quay lại sau khi đăng ký
+  const rawFrom = location.state?.from;
+
+  const from =
+    typeof rawFrom === "string" &&
+    rawFrom.startsWith("/") &&
+    !rawFrom.startsWith("//") &&
+    !rawFrom.includes("\\") &&
+    !/[\u0000-\u0020]/.test(rawFrom)
+      ? rawFrom
+      : "/";
+
+  // State quản lý thông tin đăng ký
   const [fullName, setFullName] = useState("");
-
-  // State lưu email
   const [email, setEmail] = useState("");
-
-  // State lưu mật khẩu
   const [password, setPassword] = useState("");
-
-  // State lưu mật khẩu xác nhận
   const [confirmPassword, setConfirmPassword] =
     useState("");
 
-  // State lưu thông báo lỗi
+  // State quản lý lỗi
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  // State kiểm tra đang gửi dữ liệu
-  const [submitting, setSubmitting] =
-    useState(false);
+  // Kiểm tra mật khẩu nhập lại
+  const matched =
+    confirmPassword.length > 0 &&
+    password === confirmPassword;
 
-  // Hàm đăng ký tài khoản
+  // ==========================================
+  // 1. XỬ LÝ ĐĂNG KÝ
+  // ==========================================
+
   const handleSubmit = async (e: FormEvent) => {
-
-    // Ngăn tải lại trang
     e.preventDefault();
 
-    // Không gửi lại khi đang xử lý
     if (submitting) return;
 
-    // Xóa lỗi cũ
     setError("");
+
+    // Kiểm tra họ tên
+    if (fullName.trim().length < 2) {
+      setError("Họ tên phải có ít nhất 2 ký tự");
+      return;
+    }
+
+    // Kiểm tra mật khẩu
+    if (
+      password.length < 8 ||
+      !/[a-zA-Z]/.test(password) ||
+      !/[0-9]/.test(password)
+    ) {
+      setError(
+        "Mật khẩu phải có ít nhất 8 ký tự, gồm chữ và số"
+      );
+      return;
+    }
 
     // Kiểm tra mật khẩu xác nhận
     if (password !== confirmPassword) {
@@ -60,111 +88,136 @@ export default function RegisterPage() {
       return;
     }
 
-    // Bật trạng thái đang đăng ký
     setSubmitting(true);
 
     try {
-
-      // Gọi API đăng ký
+      // Gọi API đăng ký tài khoản
       await register(
-        fullName,
-        email,
+        fullName.trim(),
+        email.trim(),
         password
       );
 
-      // Chuyển về trang chủ sau khi đăng ký
-      navigate("/", { replace: true });
+      // Chuyển về trang cần truy cập
+      navigate(from, { replace: true });
 
     } catch (err) {
-
-      // Hiển thị lỗi API
       setError(getErrorMessage(err));
 
     } finally {
-
-      // Tắt trạng thái xử lý
       setSubmitting(false);
     }
   };
 
-  return (
-    <div className="container auth-page">
+  // ==========================================
+  // 2. GIAO DIỆN ĐĂNG KÝ
+  // ==========================================
 
-      {/* Form đăng ký */}
+  return (
+    <AuthLayout>
       <form
-        className="form auth-form"
+        className="pxh-auth-form"
         onSubmit={handleSubmit}
       >
+        <div className="pxh-auth-heading">
+          <h1>Đăng ký tài khoản</h1>
+          <p>Trở thành thành viên của Shop PXH.</p>
+        </div>
 
-        <h2>Đăng ký tài khoản</h2>
+        {/* Ô nhập họ và tên */}
+        <div className="pxh-auth-field">
+          <label htmlFor="register-name">
+            Họ và tên
+          </label>
 
-        {/* Ô nhập họ tên */}
-        <label>
-          Họ và tên
           <input
+            id="register-name"
             type="text"
+            placeholder="Nhập họ và tên"
             autoComplete="name"
             value={fullName}
             required
+            disabled={submitting}
             onChange={(e) =>
               setFullName(e.target.value)
             }
           />
-        </label>
+        </div>
 
         {/* Ô nhập email */}
-        <label>
-          Email
+        <div className="pxh-auth-field">
+          <label htmlFor="register-email">
+            Email
+          </label>
+
           <input
+            id="register-email"
             type="email"
+            placeholder="Nhập địa chỉ email"
             autoComplete="email"
             value={email}
             required
+            disabled={submitting}
             onChange={(e) =>
               setEmail(e.target.value)
             }
           />
-        </label>
+        </div>
 
         {/* Ô nhập mật khẩu */}
-        <label>
-          Mật khẩu
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            required
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-          <small>
-            Tối thiểu 8 ký tự, có chữ và số.
-          </small>
-        </label>
+        <PasswordInput
+          id="register-password"
+          label="Mật khẩu"
+          value={password}
+          onChange={setPassword}
+          autoComplete="new-password"
+          showStrength
+          disabled={submitting}
+        />
 
-        {/* Ô xác nhận mật khẩu */}
-        <label>
-          Nhập lại mật khẩu
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={confirmPassword}
-            required
-            onChange={(e) =>
-              setConfirmPassword(e.target.value)
+        <p className="pxh-password-hint">
+          Tối thiểu 8 ký tự, gồm chữ và số.
+        </p>
+
+        {/* Ô nhập lại mật khẩu */}
+        <PasswordInput
+          id="register-confirm-password"
+          label="Nhập lại mật khẩu"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          autoComplete="new-password"
+          disabled={submitting}
+        />
+
+        {/* Kiểm tra hai mật khẩu theo thời gian thực */}
+        {confirmPassword && (
+          <small
+            className={
+              matched
+                ? "pxh-match-success"
+                : "pxh-match-error"
             }
-          />
-        </label>
+            aria-live="polite"
+          >
+            {matched
+              ? "✓ Mật khẩu trùng khớp"
+              : "✕ Mật khẩu chưa trùng khớp"}
+          </small>
+        )}
 
         {/* Hiển thị lỗi */}
         {error && (
-          <p className="error">{error}</p>
+          <p
+            className="pxh-auth-error"
+            role="alert"
+          >
+            {error}
+          </p>
         )}
 
         {/* Nút đăng ký */}
         <button
-          className="btn"
+          className="pxh-auth-submit"
           type="submit"
           disabled={submitting}
         >
@@ -173,14 +226,30 @@ export default function RegisterPage() {
             : "Đăng ký"}
         </button>
 
-        {/* Liên kết đăng nhập */}
-        <p className="auth-switch">
+        {/* Phân cách */}
+        <div className="pxh-auth-divider">
+          <span>Hoặc</span>
+        </div>
+
+        {/* Google sẽ được kết nối ở giai đoạn 9 */}
+        <button
+          className="pxh-google-button"
+          type="button"
+          disabled
+        >
+          <span className="pxh-google-icon">G</span>
+          Đăng ký bằng Google (sắp có)
+        </button>
+
+        {/* Chuyển về trang đăng nhập */}
+        <p className="pxh-auth-switch">
           Đã có tài khoản?{" "}
-          <Link to="/login">Đăng nhập</Link>
+          <Link to="/login" state={{ from }}>
+            Đăng nhập ngay
+          </Link>
         </p>
 
       </form>
-
-    </div>
+    </AuthLayout>
   );
 }

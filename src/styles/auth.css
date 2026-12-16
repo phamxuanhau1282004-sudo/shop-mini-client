@@ -1,0 +1,472 @@
+/* ==========================================
+   SHOP PXH - AUTHENTICATION
+   ========================================== */
+
+/* Khung tổng thể */
+.pxh-auth {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  
+  /* Chia giao diện thành hai cột */
+  .pxh-auth-shell {
+    width: 100%;
+    max-width: 1000px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 50px rgba(15, 23, 42, 0.1);
+  }
+  
+  /* ==========================================
+     1. KHUNG ẢNH MINH HỌA
+     ========================================== */
+  
+  .pxh-auth-banner {
+    position: relative;
+    min-height: 580px;
+    padding: 42px;
+    background-color: #0f172a;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(5, 15, 35, 0.32),
+        transparent 65%
+      ),
+      url("/images/auth-banner.png");
+  
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+    color: #fff;
+  }
+  
+  /* Nội dung trên ảnh */
+  .pxh-banner-content {
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* Logo Shop PXH */
+  .pxh-auth-brand {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 28px;
+  }
+  
+  .pxh-auth-brand span {
+    color: #60a5fa;
+  }
+  
+  /* Khẩu hiệu */
+  .pxh-banner-content h2 {
+    font-size: clamp(24px, 2.5vw, 34px);
+    line-height: 1.35;
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+  
+  .pxh-banner-content h2 span {
+    color: #60a5fa;
+  }
+  
+  /* Mô tả */
+  .pxh-banner-content p {
+    font-size: 14px;
+    color: #cbd5e1;
+    max-width: 320px;
+    line-height: 1.8;
+  }
+  
+  /* ==========================================
+     2. KHUNG FORM
+     ========================================== */
+  
+  .pxh-auth-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 36px 42px;
+  }
+  
+  .pxh-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 100%;
+    max-width: 380px;
+  }
+  
+  /* Tiêu đề form */
+  .pxh-auth-heading {
+    margin-bottom: 8px;
+  }
+  
+  .pxh-auth-heading h1 {
+    font-size: 27px;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 5px;
+  }
+  
+  .pxh-auth-heading p {
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  /* ==========================================
+     3. CÁC Ô NHẬP LIỆU
+     ========================================== */
+  
+  .pxh-auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  
+  .pxh-auth-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+  }
+  
+  .pxh-auth-field input {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 13px;
+    font: inherit;
+    font-size: 14px;
+    color: #0f172a;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  
+  .pxh-auth-field input::placeholder {
+    color: #94a3b8;
+  }
+  
+  .pxh-auth-field input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb18;
+  }
+  
+  .pxh-auth-field input:disabled {
+    background: #f8fafc;
+  }
+  
+  /* ==========================================
+     4. ẨN HIỆN MẬT KHẨU
+     ========================================== */
+  
+  .pxh-password-wrap {
+    position: relative;
+  }
+  
+  .pxh-password-wrap input {
+    padding-right: 66px;
+  }
+  
+  .pxh-password-toggle {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 7px 9px;
+    border-radius: 5px;
+  }
+  
+  .pxh-password-toggle:hover {
+    color: #2563eb;
+    background: #eff6ff;
+  }
+  
+  /* ==========================================
+     5. ĐỘ MẠNH MẬT KHẨU
+     ========================================== */
+  
+  .pxh-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  
+  .pxh-strength-bars {
+    display: flex;
+    gap: 5px;
+  }
+  
+  .pxh-strength-bars span {
+    flex: 1;
+    height: 5px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    transition:
+      background-color 0.3s,
+      transform 0.3s;
+  }
+  
+  /* Mật khẩu yếu */
+  .pxh-strength.level-1 {
+    color: #dc2626;
+  }
+  
+  .pxh-strength.level-1 .active {
+    background: #ef4444;
+  }
+  
+  /* Mật khẩu khá ổn */
+  .pxh-strength.level-2 {
+    color: #a16207;
+  }
+  
+  .pxh-strength.level-2 .active {
+    background: #eab308;
+  }
+  
+  /* Mật khẩu mạnh */
+  .pxh-strength.level-3 {
+    color: #15803d;
+  }
+  
+  .pxh-strength.level-3 .active {
+    background: #22c55e;
+  }
+  
+  .pxh-strength small {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .pxh-password-hint {
+    margin-top: -8px;
+    color: #64748b;
+    font-size: 12px;
+  }
+  
+  /* Mật khẩu xác nhận */
+  .pxh-match-success {
+    margin-top: -8px;
+    font-size: 12px;
+    color: #16a34a;
+  }
+  
+  .pxh-match-error {
+    margin-top: -8px;
+    font-size: 12px;
+    color: #dc2626;
+  }
+  
+  /* ==========================================
+     6. GHI NHỚ ĐĂNG NHẬP
+     ========================================== */
+  
+  .pxh-auth-options {
+    display: flex;
+    align-items: center;
+  }
+  
+  .pxh-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  
+  .pxh-remember input {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  
+  /* ==========================================
+     7. NÚT ĐĂNG NHẬP VÀ ĐĂNG KÝ
+     ========================================== */
+  
+  .pxh-auth-submit {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  
+  .pxh-auth-submit:hover:not(:disabled) {
+    background: #1d4ed8;
+    box-shadow: 0 5px 15px #2563eb30;
+    transform: translateY(-1px);
+  }
+  
+  .pxh-auth-submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  
+  /* ==========================================
+     8. PHÂN CÁCH VÀ GOOGLE
+     ========================================== */
+  
+  .pxh-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+  
+  .pxh-auth-divider::before,
+  .pxh-auth-divider::after {
+    content: "";
+    height: 1px;
+    background: #e2e8f0;
+    flex: 1;
+  }
+  
+  .pxh-google-button {
+    min-height: 46px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .pxh-google-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+  
+  .pxh-google-icon {
+    font-size: 20px;
+    font-weight: 900;
+    color: #4285f4;
+  }
+  
+  /* ==========================================
+     9. THÔNG BÁO VÀ LIÊN KẾT
+     ========================================== */
+  
+  .pxh-auth-error {
+    padding: 11px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #b91c1c;
+    background: #fef2f2;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-auth-switch {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+  }
+  
+  .pxh-auth-switch a {
+    color: #2563eb;
+    font-weight: 700;
+  }
+  
+  .pxh-auth-switch a:hover {
+    text-decoration: underline;
+  }
+  
+  /* ==========================================
+     10. RESPONSIVE
+     ========================================== */
+  
+  @media (max-width: 900px) {
+    .pxh-auth-banner {
+      padding: 28px;
+    }
+  
+    .pxh-auth-panel {
+      padding: 30px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .pxh-auth {
+      min-height: auto;
+      padding: 24px 16px;
+    }
+  
+    .pxh-auth-shell {
+      max-width: 480px;
+      grid-template-columns: 1fr;
+    }
+  
+    .pxh-auth-banner {
+      min-height: 230px;
+      padding: 24px;
+      background-position: center 70%;
+    }
+  
+    .pxh-auth-brand {
+      font-size: 27px;
+      margin-bottom: 14px;
+    }
+  
+    .pxh-banner-content h2 {
+      font-size: 22px;
+    }
+  
+    .pxh-banner-content p {
+      display: none;
+    }
+  
+    .pxh-auth-panel {
+      padding: 28px 24px;
+    }
+  }
+  
+  @media (max-width: 420px) {
+    .pxh-auth-panel {
+      padding: 24px 18px;
+    }
+  
+    .pxh-auth-heading h1 {
+      font-size: 24px;
+    }
+  }

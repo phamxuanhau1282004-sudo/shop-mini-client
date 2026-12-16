@@ -1,79 +1,102 @@
 // Import thư viện Axios
 import axios from "axios";
 
-// Tạo Axios instance dùng chung cho toàn bộ ứng dụng
+// Tạo Axios instance dùng chung
 export const api = axios.create({
-
-  // Lấy địa chỉ Backend từ file .env
   baseURL: import.meta.env.VITE_API_URL,
-
-  // Thời gian chờ tối đa là 10 giây
   timeout: 10000,
-
 });
 
-// Tên khóa lưu JWT trong localStorage
+// Tên khóa lưu JWT
 export const TOKEN_KEY = "shopmini-token";
 
-// Interceptor chạy trước khi gửi request
+// ==========================================
+// 1. QUẢN LÝ TOKEN
+// ==========================================
+
+// Lấy token từ bộ nhớ trình duyệt
+export function getToken(): string | null {
+  return (
+    sessionStorage.getItem(TOKEN_KEY) ??
+    localStorage.getItem(TOKEN_KEY)
+  );
+}
+
+// Xóa token trong cả hai bộ nhớ
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
+}
+
+// Lưu token theo lựa chọn ghi nhớ đăng nhập
+export function saveToken(
+  token: string,
+  remember: boolean
+) {
+  // Xóa token cũ trước khi lưu phiên mới
+  clearToken();
+
+  if (remember) {
+    // Ghi nhớ đăng nhập
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    // Chỉ lưu trong phiên của tab
+    sessionStorage.setItem(TOKEN_KEY, token);
+  }
+}
+
+// ==========================================
+// 2. REQUEST INTERCEPTOR
+// ==========================================
+
 api.interceptors.request.use((config) => {
+  // Lấy JWT hiện tại
+  const token = getToken();
 
-  // Lấy token từ localStorage
-  const token = localStorage.getItem(TOKEN_KEY);
-
-  // Kiểm tra người dùng đã có token chưa
+  // Tự động gắn token vào request
   if (token) {
-
-    // Gắn token vào Authorization header
     config.headers.Authorization = `Bearer ${token}`;
   }
 
-  // Trả về cấu hình request đã cập nhật
   return config;
 });
 
-// Hàm chuyển lỗi API thành thông báo dễ hiểu
+// ==========================================
+// 3. XỬ LÝ THÔNG BÁO LỖI
+// ==========================================
+
 export function getErrorMessage(err: unknown): string {
-
-  // Kiểm tra lỗi có phải do Axios tạo ra không
   if (axios.isAxiosError(err)) {
-
-    // Lấy nội dung phản hồi lỗi từ Backend
     const data = err.response?.data;
 
-    // Kiểm tra các lỗi validation do Backend trả về
+    // Lỗi kiểm tra dữ liệu từ Backend
     if (Array.isArray(data?.errors) && data.errors.length) {
-
-      // Nối các thông báo lỗi thành một chuỗi
       return data.errors
         .map((e: { message: string }) => e.message)
         .join("; ");
     }
 
-    // Trả về thông báo lỗi từ Backend
+    // Thông báo lỗi từ Backend
     if (typeof data?.message === "string") {
       return data.message;
     }
 
-    // Kiểm tra lỗi không kết nối được Backend
+    // Lỗi kết nối
     if (err.code === "ERR_NETWORK") {
       return "Không kết nối được máy chủ. Back-end đã chạy chưa?";
     }
 
-    // Kiểm tra lỗi quá thời gian chờ
+    // Lỗi quá thời gian chờ
     if (err.code === "ECONNABORTED") {
-      return "Máy chủ phản hồi quá lâu. Vui lòng kiểm tra lại.";
+      return "Máy chủ phản hồi quá lâu. Vui lòng thử lại.";
     }
 
-    // Trả về thông báo lỗi mặc định của Axios
     return err.message;
   }
 
-  // Xử lý các lỗi JavaScript thông thường
   if (err instanceof Error) {
     return err.message;
   }
 
-  // Thông báo khi không xác định được lỗi
   return "Đã có lỗi xảy ra";
 }

@@ -1,38 +1,38 @@
-// Import các Hook React
+// Import Hook React
 import { useEffect, useState } from "react";
 
-// Import kiểu dữ liệu children
-import type { ReactNode } from "react";
+// Import Axios để kiểm tra lỗi HTTP
+import axios from "axios";
 
-// Import kiểu dữ liệu người dùng
+// Import kiểu dữ liệu
+import type { ReactNode } from "react";
 import type { User } from "../types/auth";
 
 // Import Context xác thực
+import { AuthContext } from "./auth-context";
+
+// Import các API tài khoản
+import * as authService from "../services/authService";
+
+// Import các hàm quản lý token
 import {
-  AuthContext,
-} from "./auth-context";
+  getToken,
+  saveToken,
+  clearToken,
+} from "../services/api";
 
-// Import các hàm gọi API tài khoản
-import * as authService
-  from "../services/authService";
-
-// Import tên khóa lưu token
-import { TOKEN_KEY } from "../services/api";
-
-// Component cung cấp AuthContext cho ứng dụng
+// Component cung cấp AuthContext
 export function AuthProvider({
   children,
 }: {
   children: ReactNode;
 }) {
+  // Người dùng hiện tại
+  const [user, setUser] = useState<User | null>(null);
 
-  // State lưu tài khoản hiện tại
-  const [user, setUser] =
-    useState<User | null>(null);
-
-  // Kiểm tra token khi khởi tạo ứng dụng
+  // Kiểm tra token khi mở ứng dụng
   const [loading, setLoading] = useState(
-    () => Boolean(localStorage.getItem(TOKEN_KEY))
+    () => Boolean(getToken())
   );
 
   // ==========================================
@@ -40,45 +40,38 @@ export function AuthProvider({
   // ==========================================
 
   useEffect(() => {
+    const token = getToken();
 
-    // Lấy token hiện tại
-    const token = localStorage.getItem(TOKEN_KEY);
-
-    // Nếu không có token thì không gọi API
+    // Không có token thì không gọi API
     if (!token) return;
 
-    // Kiểm soát kết quả bất đồng bộ
     let active = true;
 
-    // Gọi API lấy thông tin người dùng
-    authService.getMe()
+    // Lấy thông tin tài khoản hiện tại
+    authService
+      .getMe()
 
-      // Khôi phục tài khoản đăng nhập
       .then((data) => {
-        if (
-          active &&
-          localStorage.getItem(TOKEN_KEY) === token
-        ) {
+        // Không ghi đè phiên đăng nhập mới
+        if (active && getToken() === token) {
           setUser(data);
         }
       })
 
-      // Xử lý khi không khôi phục được phiên đăng nhập
-      .catch(() => {
-        if (
-          active &&
-          localStorage.getItem(TOKEN_KEY) === token
-        ) {
+      .catch((err: unknown) => {
+        if (active && getToken() === token) {
+          // Chỉ xóa token khi Backend từ chối xác thực
+          if (
+            axios.isAxiosError(err) &&
+            err.response?.status === 401
+          ) {
+            clearToken();
+          }
 
-          // Xóa token không sử dụng được
-          localStorage.removeItem(TOKEN_KEY);
-
-          // Xóa người dùng hiện tại
           setUser(null);
         }
       })
 
-      // Kết thúc trạng thái kiểm tra đăng nhập
       .finally(() => {
         if (active) {
           setLoading(false);
@@ -89,7 +82,6 @@ export function AuthProvider({
     return () => {
       active = false;
     };
-
   }, []);
 
   // ==========================================
@@ -98,16 +90,16 @@ export function AuthProvider({
 
   const saveSession = (
     token: string,
-    account: User
+    account: User,
+    remember: boolean
   ) => {
+    // Lưu token theo tùy chọn ghi nhớ
+    saveToken(token, remember);
 
-    // Lưu JWT vào localStorage
-    localStorage.setItem(TOKEN_KEY, token);
-
-    // Lưu thông tin tài khoản
+    // Cập nhật tài khoản
     setUser(account);
+    setLoading(false);
 
-    // Trả về tài khoản hiện tại
     return account;
   };
 
@@ -117,15 +109,15 @@ export function AuthProvider({
 
   const login = async (
     email: string,
-    password: string
+    password: string,
+    remember = false
   ) => {
-
-    // Gọi API đăng nhập
+    // Gọi API đăng nhập như Lab 8
     const { token, user: account } =
       await authService.login(email, password);
 
     // Lưu phiên đăng nhập
-    return saveSession(token, account);
+    return saveSession(token, account, remember);
   };
 
   // ==========================================
@@ -137,7 +129,6 @@ export function AuthProvider({
     email: string,
     password: string
   ) => {
-
     // Gọi API đăng ký
     const { token, user: account } =
       await authService.register(
@@ -146,8 +137,9 @@ export function AuthProvider({
         password
       );
 
-    // Đăng nhập ngay sau khi đăng ký thành công
-    return saveSession(token, account);
+    // Tự động đăng nhập sau khi đăng ký
+    // Mặc định không ghi nhớ lâu dài
+    return saveSession(token, account, false);
   };
 
   // ==========================================
@@ -155,15 +147,18 @@ export function AuthProvider({
   // ==========================================
 
   const logout = () => {
-
-    // Xóa JWT trong localStorage
-    localStorage.removeItem(TOKEN_KEY);
+    // Xóa token trong cả hai bộ nhớ
+    clearToken();
 
     // Xóa thông tin tài khoản
     setUser(null);
+    setLoading(false);
   };
 
-  // Cung cấp dữ liệu xác thực cho component con
+  // ==========================================
+  // 6. CUNG CẤP CONTEXT
+  // ==========================================
+
   return (
     <AuthContext.Provider
       value={{
