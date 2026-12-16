@@ -26,6 +26,9 @@ export type AuthContextValue = {
     password: string
   ) => Promise<User>;
 
+  // Cập nhật tài khoản sau khi chỉnh sửa
+  updateUser: (account: User) => void;
+
   // Đăng xuất
   logout: () => void;
 };

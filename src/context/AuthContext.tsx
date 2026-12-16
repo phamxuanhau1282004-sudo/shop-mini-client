@@ -155,21 +155,38 @@ export function AuthProvider({
     setLoading(false);
   };
 
+// Cập nhật thông tin tài khoản trong Context
+const updateUser = (account: User) => {
+
+  setUser((previous) => {
+
+    // Chỉ cập nhật tài khoản hiện tại
+    if (!previous || previous.id !== account.id) {
+      return previous;
+    }
+
+    return account;
+
+  });
+
+};
+
   // ==========================================
   // 6. CUNG CẤP CONTEXT
   // ==========================================
 
   return (
     <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        register,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  value={{
+    user,
+    loading,
+    login,
+    register,
+    logout,
+    updateUser,
+  }}
+>
+  {children}
+</AuthContext.Provider>
   );
 }

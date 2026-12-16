@@ -59,10 +59,10 @@ export default function CheckoutPage() {
     customerName: user?.fullName ?? "",
 
     // Số điện thoại mặc định trống
-    phone: "",
+    phone: user?.phone ?? "",
 
     // Địa chỉ giao hàng mặc định trống
-    address: "",
+    address: user?.address ?? "",
 
   });
 

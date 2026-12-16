@@ -1,168 +1,328 @@
-// Import các Hook React
 import { useEffect, useState } from "react";
 
-// Import Link điều hướng
-import { Link } from "react-router";
+import {
+  getMyOrders,
+} from "../services/orderService";
 
-// Import hàm lấy đơn hàng của tôi
-import { getMyOrders } from "../services/orderService";
-
-// Import kiểu dữ liệu đơn hàng
 import type {
   OrderSummary,
 } from "../services/orderService";
 
-// Import hàm xử lý lỗi
 import { getErrorMessage } from "../services/api";
 
-// Import hàm định dạng tiền
 import { formatPrice } from "../utils/format";
 
-// Tên các trạng thái đơn hàng
-const STATUS_NAMES: Record<string, string> = {
-  pending: "Chờ xác nhận",
-  confirmed: "Đã xác nhận",
-  shipping: "Đang giao",
-  done: "Hoàn thành",
-  completed: "Hoàn thành",
-  cancelled: "Đã hủy",
-};
+import {
+  ORDER_STATUS_LABELS,
+} from "../utils/orderStatus";
 
-// Component đơn hàng của tôi
+import OrderDetailModal
+  from "../components/account/OrderDetailModal";
+
+const PAGE_SIZE = 8;
+
 export default function MyOrdersPage() {
 
-  // State lưu danh sách đơn hàng
   const [orders, setOrders] =
     useState<OrderSummary[] | null>(null);
 
-  // State lưu thông báo lỗi
   const [error, setError] = useState("");
 
-  // Gọi API khi mở trang
+  // State tìm kiếm và bộ lọc
+  const [keyword, setKeyword] = useState("");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+
+  // State Modal chi tiết
+  const [selectedId, setSelectedId] =
+    useState<number | null>(null);
+
+  // ==========================================
+  // LẤY DANH SÁCH ĐƠN HÀNG
+  // ==========================================
+
   useEffect(() => {
 
-    // Kiểm soát kết quả bất đồng bộ
     let active = true;
 
-    // Gọi API đơn hàng của tôi
     getMyOrders()
 
-      // Lưu danh sách đơn hàng
       .then((data) => {
         if (active) setOrders(data);
       })
 
-      // Lưu thông báo lỗi
       .catch((err) => {
         if (active) {
           setError(getErrorMessage(err));
         }
       });
 
-    // Cleanup khi rời khỏi trang
     return () => {
       active = false;
     };
 
   }, []);
 
-  // Hiển thị lỗi
-  if (error) {
-    return (
-      <p className="container status error">
-        {error}
-      </p>
-    );
-  }
+  // ==========================================
+  // TÌM KIẾM VÀ LỌC ĐƠN HÀNG
+  // ==========================================
 
-  // Hiển thị trạng thái đang tải
-  if (!orders) {
-    return (
-      <p className="container status">
-        Đang tải đơn hàng...
-      </p>
-    );
-  }
+  const filtered = (orders ?? []).filter((order) => {
+
+    const search = keyword
+      .trim()
+      .replace(/^#/, "");
+
+    const matchesKeyword =
+      String(order.id).includes(search);
+
+    const matchesStatus =
+      status === "all" || order.status === status;
+
+    return matchesKeyword && matchesStatus;
+
+  });
+
+  // ==========================================
+  // SẮP XẾP
+  // ==========================================
+
+  filtered.sort((a, b) => {
+
+    switch (sort) {
+
+      case "oldest":
+        return a.id - b.id;
+
+      case "total_asc":
+        return a.total - b.total;
+
+      case "total_desc":
+        return b.total - a.total;
+
+      default:
+        return b.id - a.id;
+
+    }
+
+  });
+
+  // ==========================================
+  // PHÂN TRANG
+  // ==========================================
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / PAGE_SIZE)
+  );
+
+  const currentPage = Math.min(page, totalPages);
+
+  const items = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
 
   return (
-    <div className="container my-orders">
+    <section className="pxh-account-content">
 
-      <h2 className="section-title">
-        Đơn hàng của tôi
-      </h2>
+      <h3>Đơn hàng của tôi</h3>
 
-      {/* Kiểm tra danh sách đơn hàng rỗng */}
-      {orders.length === 0 ? (
+      {/* Tìm kiếm, lọc và sắp xếp */}
+      <div className="pxh-order-filters">
 
-        <div className="status">
+        <div className="pxh-search-box">
 
-          <p>Bạn chưa có đơn hàng nào.</p>
+          <input
+            placeholder="Tìm mã đơn hàng..."
+            value={keyword}
+            onChange={(e) => {
+              setKeyword(e.target.value);
+              setPage(1);
+            }}
+          />
 
-          <Link to="/">
-            Tiếp tục mua sắm
-          </Link>
+          {keyword && (
+
+            <button
+              type="button"
+              aria-label="Xóa tìm kiếm"
+              onClick={() => {
+                setKeyword("");
+                setPage(1);
+              }}
+            >
+              ×
+            </button>
+
+          )}
 
         </div>
 
-      ) : (
+        {/* Lọc trạng thái */}
+        <select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="all">
+            Tất cả trạng thái
+          </option>
 
-        <div className="order-table-wrapper">
+          {Object.entries(ORDER_STATUS_LABELS)
+            .map(([value, label]) => (
 
-          <table className="order-table">
+              <option key={value} value={value}>
+                {label}
+              </option>
 
-            {/* Tiêu đề bảng */}
-            <thead>
-              <tr>
-                <th>Mã đơn</th>
-                <th>Ngày đặt</th>
-                <th>Tổng tiền</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
+            ))}
 
-            {/* Danh sách đơn hàng */}
-            <tbody>
+        </select>
 
-              {orders.map((order) => (
+        {/* Sắp xếp */}
+        <select
+          value={sort}
+          onChange={(e) => {
+            setSort(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="newest">Mới nhất</option>
+          <option value="oldest">Cũ nhất</option>
+          <option value="total_asc">Giá tăng dần</option>
+          <option value="total_desc">Giá giảm dần</option>
+        </select>
 
-                <tr key={order.id}>
+      </div>
 
-                  {/* Link xem chi tiết đơn */}
-                  <td>
-                    <Link to={`/orders/${order.id}`}>
-                      #{order.id}
-                    </Link>
-                  </td>
+      {error && (
+        <p className="pxh-account-error">{error}</p>
+      )}
 
-                  {/* Ngày đặt hàng */}
-                  <td>
-                    {new Date(order.createdAt)
-                      .toLocaleString("vi-VN")}
-                  </td>
+      {!error && !orders && (
+        <p>Đang tải đơn hàng...</p>
+      )}
 
-                  {/* Tổng tiền */}
-                  <td>
-                    {formatPrice(order.total)}
-                  </td>
+      {orders && filtered.length === 0 && (
+        <p>Không tìm thấy đơn hàng.</p>
+      )}
 
-                  {/* Trạng thái đơn hàng */}
-                  <td>
-                    {STATUS_NAMES[order.status] ||
-                      order.status}
-                  </td>
+      {orders && filtered.length > 0 && (
 
+        <>
+
+          <p>Tìm thấy {filtered.length} đơn hàng.</p>
+
+          <div className="pxh-table-wrapper">
+
+            <table className="pxh-order-table">
+
+              <thead>
+                <tr>
+                  <th>Mã đơn</th>
+                  <th>Ngày đặt</th>
+                  <th>Tổng tiền</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
                 </tr>
+              </thead>
 
-              ))}
+              <tbody>
 
-            </tbody>
+                {items.map((order) => (
 
-          </table>
+                  <tr key={order.id}>
 
-        </div>
+                    <td>#{order.id}</td>
+
+                    <td>
+                      {new Date(order.createdAt)
+                        .toLocaleDateString("vi-VN")}
+                    </td>
+
+                    <td>
+                      {formatPrice(order.total)}
+                    </td>
+
+                    <td>
+                      <span
+                        className={
+                          `pxh-order-badge pxh-status-${order.status}`
+                        }
+                      >
+                        {ORDER_STATUS_LABELS[
+                          order.status as keyof typeof ORDER_STATUS_LABELS
+                        ] ?? order.status}
+                      </span>
+                    </td>
+
+                    <td>
+                      <button
+                        className="pxh-view-order"
+                        onClick={() =>
+                          setSelectedId(order.id)
+                        }
+                      >
+                        Xem
+                      </button>
+                    </td>
+
+                  </tr>
+
+                ))}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          {/* Phân trang */}
+          {totalPages > 1 && (
+
+            <div className="pxh-order-pagination">
+
+              <button
+                disabled={currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                ← Trước
+              </button>
+
+              <span>
+                Trang {currentPage}/{totalPages}
+              </span>
+
+              <button
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Sau →
+              </button>
+
+            </div>
+
+          )}
+
+        </>
 
       )}
 
-    </div>
+      {/* Modal xem chi tiết đơn hàng */}
+      {selectedId !== null && (
+
+        <OrderDetailModal
+          key={selectedId}
+          orderId={selectedId}
+          onClose={() => setSelectedId(null)}
+        />
+
+      )}
+
+    </section>
   );
 }

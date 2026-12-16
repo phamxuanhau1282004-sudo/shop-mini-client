@@ -1,13 +1,19 @@
-// Kiểu dữ liệu tài khoản người dùng
+// Kiểu dữ liệu người dùng
 export type User = {
-    id: number;                      // Mã người dùng
-    fullName: string;                // Họ tên
-    email: string;                   // Email
-    role: "customer" | "admin";      // Vai trò
-  };
-  
-  // Dữ liệu API trả về khi đăng ký hoặc đăng nhập
-  export type AuthResponse = {
-    user: User;                     // Thông tin tài khoản
-    token: string;                  // JWT
-  };
+  id: number;
+  fullName: string;
+  email: string;
+  role: "customer" | "admin";
+
+  // Thông tin cá nhân
+  phone?: string | null;
+  address?: string | null;
+  avatarUrl?: string | null;
+  createdAt?: string;
+};
+
+// Dữ liệu trả về khi đăng nhập
+export type AuthResponse = {
+  user: User;
+  token: string;
+};

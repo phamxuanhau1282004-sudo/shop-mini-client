@@ -160,7 +160,19 @@ export default function AccountMenu() {
           setOpenAt(open ? null : location.key)
         }
       >
-        {initials}
+        {user.avatarUrl ? (
+
+            <img
+            src={user.avatarUrl}
+            alt={user.fullName}
+            className="pxh-avatar-image"
+            />
+
+            ) : (
+
+            initials
+
+            )}
       </button>
 
       {/* Lời chào khách hàng */}
@@ -183,7 +195,18 @@ export default function AccountMenu() {
           <div className="pxh-account-heading">
 
             <div className="pxh-avatar-large">
-              {initials}
+            {user.avatarUrl ? (
+                <img
+                src={user.avatarUrl}
+                alt={user.fullName}
+                className="pxh-avatar-image"
+                />
+
+                ) : (
+
+                initials
+
+                )}
             </div>
 
             <div className="pxh-account-identity">

@@ -22,7 +22,6 @@ import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
-import MyOrdersPage from "./pages/MyOrdersPage";
 
 // Import các trang quản trị
 import DashboardPage
@@ -138,12 +137,12 @@ export default function App() {
           }
         />
 
-        {/* Lịch sử đơn hàng */}
+        {/* Trang đơn hàng trong khu vực tài khoản */}
         <Route
           path="my-orders"
           element={
             <ProtectedRoute>
-              <MyOrdersPage />
+              <AccountPage />
             </ProtectedRoute>
           }
         />
