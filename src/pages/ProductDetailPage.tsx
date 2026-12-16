@@ -29,10 +29,23 @@ import { useCart } from "../hooks/useCart";
 // Import danh sách sản phẩm
 import ProductList from "../components/ProductList";
 
+// Import kiểu chi tiết sản phẩm
+import type {
+  ProductDetail
+} from "../types/api";
+
+// Import bộ ảnh sản phẩm
+import ProductGallery
+  from "../components/ProductGallery";
+
+// Import component hiển thị mô tả HTML
+import RichDescription
+  from "../components/RichDescription";
+
 // Kiểu dữ liệu kết quả tải sản phẩm
 type DetailResult = {
   id: string | undefined;
-  product?: Product;
+  product?: ProductDetail;
   error?: string;
 };
 
@@ -286,13 +299,12 @@ export default function ProductDetailPage() {
       {/* Khung thông tin chi tiết sản phẩm */}
       <div className="detail">
 
-        {/* Hình ảnh sản phẩm */}
-        <img
-          src={
-            product.image ||
-            "https://placehold.co/400x300?text=ShopMini"
-          }
-          alt={product.name}
+        {/* Bộ ảnh chi tiết sản phẩm */}
+        <ProductGallery
+          key={product.id}
+          name={product.name}
+          image={product.image}
+          images={product.images}
         />
 
         {/* Thông tin sản phẩm */}
@@ -318,11 +330,10 @@ export default function ProductDetailPage() {
             {formatPrice(product.price)}
           </p>
 
-          {/* Mô tả sản phẩm */}
-          <p>
-            {product.description ||
-              "Chưa có mô tả sản phẩm."}
-          </p>
+          {/* Mô tả sản phẩm từ CKEditor */}
+          <RichDescription
+            content={product.description}
+          />
 
           {/* Số lượng tồn kho */}
           <p>

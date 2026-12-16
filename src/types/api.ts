@@ -9,17 +9,36 @@ export type Category = {
 
 // Kiểu sắp xếp sản phẩm
 export type ProductSort =
-  | "newest"       // Sản phẩm mới nhất
-  | "price_asc"    // Giá tăng dần
-  | "price_desc";  // Giá giảm dần
+  | "newest"
+  | "oldest"
+  | "name_asc"
+  | "name_desc"
+  | "price_asc"
+  | "price_desc"
+  | "stock_asc"
+  | "stock_desc";
 
-// Kiểu dữ liệu điều kiện truy vấn sản phẩm
+// Kiểu lọc tồn kho
+export type ProductStockStatus =
+  | "all"
+  | "in_stock"
+  | "low_stock"
+  | "out_of_stock";
+
+// Kiểu dữ liệu truy vấn
 export type ProductQuery = {
-  keyword?: string;       // Từ khóa tìm kiếm
-  categoryId?: number;    // ID danh mục
-  sort?: ProductSort;     // Kiểu sắp xếp
-  page?: number;          // Trang hiện tại
-  limit?: number;         // Số sản phẩm mỗi trang
+  keyword?: string;
+  categoryId?: number;
+  sort?: ProductSort;
+  page?: number;
+  limit?: number;
+  stockStatus?: ProductStockStatus;
+  inStockOnly?: boolean;
+};
+
+// Kiểu chi tiết sản phẩm có bộ ảnh
+export type ProductDetail = Product & {
+  images: string[];
 };
 
 // Kiểu dữ liệu phân trang trả về từ API
