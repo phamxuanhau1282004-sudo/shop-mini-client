@@ -1,0 +1,635 @@
+/* ==========================================
+   SHOP PXH - ADMIN LAYOUT
+   ========================================== */
+
+   .pxh-admin-layout {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background: #f1f5f9;
+  }
+  
+  /* ==========================================
+     1. SIDEBAR
+     ========================================== */
+  
+  .pxh-admin-sidebar {
+    position: sticky;
+    top: 0;
+    width: 250px;
+    height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background: #0f172a;
+    color: #fff;
+    padding: 24px 16px;
+    z-index: 1200;
+  }
+  
+  .pxh-admin-logo {
+    font-size: 29px;
+    font-weight: 900;
+    padding: 0 12px 28px;
+    letter-spacing: -0.8px;
+  }
+  
+  .pxh-admin-logo span {
+    color: #60a5fa;
+  }
+  
+  .pxh-admin-logo small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #94a3b8;
+  }
+  
+  /* ==========================================
+     2. MENU QUẢN TRỊ
+     ========================================== */
+  
+  .pxh-admin-menu-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #94a3b8;
+    margin: 14px 12px;
+  }
+  
+  .pxh-admin-menu nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .pxh-admin-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 46px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #cbd5e1;
+    transition: 0.2s;
+  }
+  
+  .pxh-admin-link:hover {
+    color: #fff;
+    background: #ffffff12;
+  }
+  
+  .pxh-admin-link.active {
+    color: #fff;
+    background: #2563eb;
+    box-shadow: 0 4px 12px #2563eb35;
+  }
+  
+  .pxh-admin-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 18px;
+  }
+  
+  /* ==========================================
+     3. TÀI KHOẢN TRONG SIDEBAR
+     ========================================== */
+  
+  .pxh-admin-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #ffffff20;
+  }
+  
+  .pxh-admin-account,
+  .pxh-admin-header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .pxh-admin-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+  }
+  
+  .pxh-admin-account strong,
+  .pxh-admin-header-user strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-admin-account small,
+  .pxh-admin-header-user small {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  
+  .pxh-admin-logout {
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px;
+    border: 1px solid #ffffff25;
+    border-radius: 8px;
+    background: #ffffff08;
+    color: #fecaca;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .pxh-admin-logout:hover {
+    background: #dc2626;
+    color: #fff;
+  }
+  
+  /* ==========================================
+     4. KHU VỰC NỘI DUNG VÀ HEADER
+     ========================================== */
+  
+  .pxh-admin-main {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .pxh-admin-header {
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 28px;
+  }
+  
+  .pxh-admin-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .pxh-admin-header h2 {
+    font-size: 21px;
+    color: #0f172a;
+  }
+  
+  .pxh-admin-header p {
+    font-size: 12px;
+    color: #64748b;
+  }
+  
+  .pxh-admin-content {
+    width: 100%;
+    min-width: 0;
+    padding: 28px;
+  }
+  
+  .pxh-admin-menu-toggle,
+  .pxh-admin-overlay {
+    display: none;
+  }
+  
+  /* ==========================================
+     5. DASHBOARD
+     ========================================== */
+  
+  .pxh-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  
+  .pxh-dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .pxh-dashboard-heading h1 {
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 800;
+  }
+  
+  .pxh-dashboard-heading p {
+    color: #64748b;
+    font-size: 14px;
+  }
+  
+  .pxh-dashboard-refresh {
+    padding: 10px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #2563eb;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .pxh-dashboard-refresh:hover {
+    background: #eff6ff;
+  }
+  
+  /* ==========================================
+     6. THẺ THỐNG KÊ
+     ========================================== */
+  
+  .pxh-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  
+  .pxh-stat-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0f172a06;
+  }
+  
+  .pxh-stat-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+  }
+  
+  .pxh-stat-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+  }
+  
+  .pxh-stat-icon.purple {
+    background: #ede9fe;
+    color: #7c3aed;
+  }
+  
+  .pxh-stat-icon.orange {
+    background: #ffedd5;
+    color: #ea580c;
+  }
+  
+  .pxh-stat-icon.green {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+  
+  .pxh-stat-card p {
+    font-size: 13px;
+    color: #64748b;
+  }
+  
+  .pxh-stat-card h2 {
+    font-size: 28px;
+    color: #0f172a;
+  }
+  
+  /* ==========================================
+     7. TỔNG GIÁ TRỊ ĐƠN VÀ ĐƠN CHỜ
+     ========================================== */
+  
+  .pxh-summary-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+  }
+  
+  .pxh-sales-card,
+  .pxh-pending-card {
+    padding: 24px;
+    border-radius: 12px;
+  }
+  
+  .pxh-sales-card {
+    background: linear-gradient(
+      135deg,
+      #1e3a8a,
+      #2563eb
+    );
+    color: #fff;
+  }
+  
+  .pxh-sales-card h2,
+  .pxh-pending-card h2 {
+    font-size: 32px;
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-pending-card {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #c2410c;
+  }
+  
+  /* ==========================================
+     8. KHUNG DASHBOARD
+     ========================================== */
+  
+  .pxh-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  
+  .pxh-dashboard-card {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px #0f172a06;
+  }
+  
+  .pxh-dashboard-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 18px;
+  }
+  
+  .pxh-dashboard-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 15px;
+  }
+  
+  /* ==========================================
+     9. BIỂU ĐỒ TRẠNG THÁI
+     ========================================== */
+  
+  .pxh-progress-item {
+    margin-bottom: 17px;
+  }
+  
+  .pxh-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #475569;
+    margin-bottom: 7px;
+  }
+  
+  .pxh-progress-track {
+    height: 9px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  .pxh-progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+  
+  .pxh-progress-bar.pending {
+    background: #eab308;
+  }
+  
+  .pxh-progress-bar.confirmed {
+    background: #2563eb;
+  }
+  
+  .pxh-progress-bar.shipping {
+    background: #8b5cf6;
+  }
+  
+  .pxh-progress-bar.done {
+    background: #22c55e;
+  }
+  
+  .pxh-progress-bar.cancelled {
+    background: #ef4444;
+  }
+  
+  /* ==========================================
+     10. SẢN PHẨM SẮP HẾT HÀNG
+     ========================================== */
+  
+  .pxh-stock-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .pxh-stock-item:last-child {
+    border-bottom: 0;
+  }
+  
+  .pxh-stock-item strong {
+    font-size: 14px;
+  }
+  
+  .pxh-stock-item small {
+    display: block;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  
+  .pxh-stock-warning,
+  .pxh-stock-danger {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .pxh-stock-warning {
+    color: #a16207;
+    background: #fef9c3;
+  }
+  
+  .pxh-stock-danger {
+    color: #dc2626;
+    background: #fee2e2;
+  }
+  
+  /* ==========================================
+     11. BẢNG ĐƠN HÀNG
+     ========================================== */
+  
+  .pxh-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  .pxh-dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  
+  .pxh-dashboard-table th {
+    text-align: left;
+    padding: 13px;
+    color: #475569;
+    background: #f8fafc;
+  }
+  
+  .pxh-dashboard-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  
+  .pxh-dashboard-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  
+  /* ==========================================
+     12. MÀU TRẠNG THÁI ĐƠN HÀNG
+     ========================================== */
+  
+  .pxh-order-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .pxh-order-status.pending {
+    background: #fef9c3;
+    color: #854d0e;
+  }
+  
+  .pxh-order-status.confirmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  
+  .pxh-order-status.shipping {
+    background: #ede9fe;
+    color: #7c3aed;
+  }
+  
+  .pxh-order-status.done {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  
+  .pxh-order-status.cancelled {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  /* ==========================================
+     13. TRẠNG THÁI LOADING, RỖNG, LỖI
+     ========================================== */
+  
+  .pxh-dashboard-empty,
+  .pxh-dashboard-loading {
+    padding: 24px;
+    text-align: center;
+    color: #64748b;
+  }
+  
+  .pxh-dashboard-error {
+    padding: 24px;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  
+  .pxh-dashboard-error button {
+    margin-top: 14px;
+  }
+  
+  /* ==========================================
+     14. RESPONSIVE
+     ========================================== */
+  
+  @media (max-width: 1200px) {
+    .pxh-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 900px) {
+    .pxh-admin-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translateX(-100%);
+      transition: transform 0.25s;
+    }
+  
+    .pxh-admin-sidebar.is-open {
+      transform: translateX(0);
+    }
+  
+    .pxh-admin-menu-toggle {
+      display: block;
+      padding: 8px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 20px;
+    }
+  
+    .pxh-admin-overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      border: 0;
+      background: #00000066;
+      z-index: 1190;
+    }
+  
+    .pxh-admin-content {
+      padding: 20px;
+    }
+  }
+  
+  @media (max-width: 600px) {
+    .pxh-stats-grid,
+    .pxh-summary-grid,
+    .pxh-dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .pxh-admin-header {
+      padding: 12px;
+    }
+  
+    .pxh-admin-content {
+      padding: 14px;
+    }
+  
+    .pxh-admin-header-user > div:last-child {
+      display: none;
+    }
+  
+    .pxh-dashboard-heading h1 {
+      font-size: 20px;
+    }
+  }

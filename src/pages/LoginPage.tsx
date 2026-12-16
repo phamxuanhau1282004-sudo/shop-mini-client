@@ -145,10 +145,22 @@ export default function LoginPage() {
       // Xóa mật khẩu khỏi state
       setPassword("");
 
-      // Quay lại trang cần truy cập
-      navigate(from, {
-        replace: true,
-      });
+      // Kiểm tra quyền tài khoản sau khi đăng nhập
+if (account.role === "admin") {
+
+  // Quản trị viên chuyển đến Dashboard
+  navigate("/admin", {
+    replace: true,
+  });
+
+} else {
+
+  // Khách hàng quay về trang cần truy cập
+  navigate(from, {
+    replace: true,
+  });
+
+}
 
     } catch (err) {
 

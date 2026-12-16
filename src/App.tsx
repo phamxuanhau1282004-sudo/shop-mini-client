@@ -1,77 +1,86 @@
 // Import các thành phần định tuyến
 import { Route, Routes } from "react-router";
 
-// Import Layout dùng chung
+// Import Layout khách hàng
 import Layout from "./components/Layout";
 
-// Import các trang đã thực hiện ở Lab 4
+// Import Layout quản trị
+import AdminLayout from "./components/AdminLayout";
+
+// Import Component bảo vệ trang
+import ProtectedRoute
+  from "./components/ProtectedRoute";
+
+// Import các trang khách hàng
 import HomePage from "./pages/HomePage";
 import ProductDetailPage from "./pages/ProductDetailPage";
 import CartPage from "./pages/CartPage";
 import AboutPage from "./pages/AboutPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import CategoryPage from "./pages/CategoryPage";
-
-// Import các trang đã thực hiện ở Lab 7
 import CheckoutPage from "./pages/CheckoutPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
-
-// LAB 8: Import component bảo vệ trang
-import ProtectedRoute from "./components/ProtectedRoute";
-
-// LAB 8: Import trang đăng nhập
 import LoginPage from "./pages/LoginPage";
-
-// LAB 8: Import trang đăng ký
 import RegisterPage from "./pages/RegisterPage";
-
-// LAB 8: Import trang đơn hàng của tôi
 import MyOrdersPage from "./pages/MyOrdersPage";
 
-// LAB 8: Import trang quản trị sản phẩm
-import AdminProductsPage from "./pages/admin/AdminProductsPage";
+// Import các trang quản trị
+import DashboardPage
+  from "./pages/admin/DashboardPage";
 
-// Import CSS toàn ứng dụng
+import AdminProductsPage
+  from "./pages/admin/AdminProductsPage";
+
+// Import CSS chung
 import "./App.css";
 
+// Component tạm cho các trang sắp phát triển
+function AdminComingSoon({
+  title,
+}: {
+  title: string;
+}) {
+  return (
+    <section className="pxh-dashboard-card">
+      <h3>{title}</h3>
+      <p>
+        Chức năng sẽ được cập nhật ở giai đoạn tiếp theo.
+      </p>
+    </section>
+  );
+}
 
 // ==========================================
 // COMPONENT ĐỊNH TUYẾN CHÍNH
 // ==========================================
 
-function App() {
+export default function App() {
 
   return (
     <Routes>
 
-      {/* Tất cả các trang dùng chung Header và Footer */}
+      {/* ==================================
+          1. GIAO DIỆN KHÁCH HÀNG
+          ================================== */}
+
       <Route element={<Layout />}>
 
-
-        {/* ==========================================
-            1. CÁC TRANG CÔNG KHAI
-            KHÔNG YÊU CẦU ĐĂNG NHẬP
-            ========================================== */}
-
         {/* Trang chủ */}
-        <Route
-          index
-          element={<HomePage />}
-        />
+        <Route index element={<HomePage />} />
 
-        {/* Trang chi tiết sản phẩm */}
+        {/* Chi tiết sản phẩm */}
         <Route
           path="products/:id"
           element={<ProductDetailPage />}
         />
 
-        {/* Trang danh mục sản phẩm */}
+        {/* Danh mục sản phẩm */}
         <Route
           path="category/:name"
           element={<CategoryPage />}
         />
 
-        {/* Trang giỏ hàng */}
+        {/* Giỏ hàng */}
         <Route
           path="cart"
           element={<CartPage />}
@@ -83,117 +92,120 @@ function App() {
           element={<AboutPage />}
         />
 
-
-        {/* ==========================================
-            2. LAB 8 - ĐĂNG NHẬP VÀ ĐĂNG KÝ
-            ========================================== */}
-
-        {/* Trang đăng nhập tài khoản */}
+        {/* Trang đăng nhập */}
         <Route
           path="login"
           element={<LoginPage />}
         />
 
-        {/* Trang đăng ký tài khoản */}
+        {/* Trang đăng ký */}
         <Route
           path="register"
           element={<RegisterPage />}
         />
 
-
-        {/* ==========================================
-            3. CÁC TRANG YÊU CẦU ĐĂNG NHẬP
-            CUSTOMER VÀ ADMIN ĐỀU ĐƯỢC TRUY CẬP
-            ========================================== */}
-
-        {/* Trang nhập thông tin giao hàng */}
+        {/* Thanh toán - yêu cầu đăng nhập */}
         <Route
           path="checkout"
           element={
-
-            // Kiểm tra người dùng đã đăng nhập chưa
             <ProtectedRoute>
-
-              {/* Hiển thị trang đặt hàng */}
               <CheckoutPage />
-
             </ProtectedRoute>
-
           }
         />
 
-        {/* Trang xác nhận và chi tiết đơn hàng */}
+        {/* Chi tiết đơn hàng */}
         <Route
           path="orders/:id"
           element={
-
-            // Yêu cầu đăng nhập để xem đơn hàng
             <ProtectedRoute>
-
-              {/* Hiển thị thông tin đơn hàng */}
               <OrderSuccessPage />
-
             </ProtectedRoute>
-
           }
         />
 
-        {/* Trang đơn hàng của tôi */}
+        {/* Lịch sử đơn hàng */}
         <Route
           path="my-orders"
           element={
-
-            // Chỉ người dùng đã đăng nhập được truy cập
             <ProtectedRoute>
-
-              {/* Hiển thị danh sách đơn hàng cá nhân */}
               <MyOrdersPage />
-
             </ProtectedRoute>
-
           }
         />
 
-
-        {/* ==========================================
-            4. LAB 8 - CÁC TRANG QUẢN TRỊ
-            CHỈ ADMIN ĐƯỢC TRUY CẬP
-            ========================================== */}
-
-        {/* Trang quản trị sản phẩm */}
-        <Route
-          path="admin/products"
-          element={
-
-            // Kiểm tra đăng nhập và quyền Admin
-            <ProtectedRoute role="admin">
-
-              {/* Hiển thị chức năng thêm, sửa, xóa sản phẩm */}
-              <AdminProductsPage />
-
-            </ProtectedRoute>
-
-          }
-        />
-
-
-        {/* ==========================================
-            5. TRANG LỖI 404
-            ========================================== */}
-
-        {/* Hiển thị khi đường dẫn không tồn tại */}
+        {/* Trang không tồn tại */}
         <Route
           path="*"
           element={<NotFoundPage />}
         />
 
+      </Route>
+
+      {/* ==================================
+          2. GIAO DIỆN QUẢN TRỊ
+          CHỈ ADMIN ĐƯỢC TRUY CẬP
+          ================================== */}
+
+      <Route
+        path="admin"
+        element={
+          <ProtectedRoute role="admin">
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
+
+        {/* Dashboard */}
+        <Route
+          index
+          element={<DashboardPage />}
+        />
+
+        {/* Quản lý danh mục */}
+        <Route
+          path="categories"
+          element={
+            <AdminComingSoon
+              title="Quản lý danh mục"
+            />
+          }
+        />
+
+        {/* Quản lý sản phẩm */}
+        <Route
+          path="products"
+          element={<AdminProductsPage />}
+        />
+
+        {/* Quản lý đơn hàng */}
+        <Route
+          path="orders"
+          element={
+            <AdminComingSoon
+              title="Quản lý đơn hàng"
+            />
+          }
+        />
+
+        {/* Quản lý khách hàng */}
+        <Route
+          path="customers"
+          element={
+            <AdminComingSoon
+              title="Quản lý khách hàng"
+            />
+          }
+        />
+
+        {/* Đường dẫn quản trị không tồn tại */}
+        <Route
+          path="*"
+          element={<NotFoundPage />}
+        />
 
       </Route>
 
     </Routes>
   );
-
 }
-
-// Xuất App cho main.tsx sử dụng
-export default App;
