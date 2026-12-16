@@ -42,6 +42,9 @@ import AdminOrdersPage
 import AdminCustomersPage
   from "./pages/admin/AdminCustomersPage";
 
+// Import trang thông tin tài khoản
+import AccountPage from "./pages/AccountPage";
+
 // Import CSS chung
 import "./App.css";
 
@@ -150,7 +153,15 @@ export default function App() {
           path="*"
           element={<NotFoundPage />}
         />
-
+        {/* Trang thông tin tài khoản */}
+        <Route
+          path="account"
+          element={
+            <ProtectedRoute>
+              <AccountPage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       {/* ==================================

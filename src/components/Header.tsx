@@ -1,127 +1,63 @@
-// Import Link và NavLink để điều hướng
+// Import công cụ điều hướng
 import { Link, NavLink } from "react-router";
 
-// Import Hook quản lý giỏ hàng
-import { useCart } from "../hooks/useCart";
+// Import component menu tài khoản
+import AccountMenu from "./AccountMenu";
 
-// Import Hook xác thực tài khoản
-import { useAuth } from "../hooks/useAuth";
+// Import component giỏ hàng xem nhanh
+import MiniCart from "./MiniCart";
 
-// Component Header dùng chung
+// Import CSS Header khách hàng
+import "../styles/customer-header.css";
+
+// Component Header khách hàng
 export default function Header() {
 
-  // Lấy thông tin tài khoản và chức năng đăng xuất
-  const { user, loading, logout } = useAuth();
-
-  // Lấy tổng số lượng sản phẩm từ Context
-  const { count } = useCart();
-
   return (
-    <header className="header">
+    <header className="pxh-header">
 
-      <div className="container header-inner">
+      {/* Thanh thông tin trên cùng */}
+      <div className="pxh-topbar">
+        Mua sắm tiện lợi · Sản phẩm chất lượng · Giá cả hợp lý
+      </div>
 
-        {/* ==========================================
-            1. LOGO SHOP PXH
-            ========================================== */}
+      {/* Nội dung Header */}
+      <div className="container pxh-header-inner">
 
-        {/* Bấm vào logo để chuyển về trang chủ */}
-        <Link to="/" className="logo">
-          Shop<span> PXH</span>
+        {/* Logo Shop PXH */}
+        <Link
+          to="/"
+          className="pxh-logo"
+        >
+          Shop <span>PXH</span>
         </Link>
 
+        {/* Thanh điều hướng khách hàng */}
+        <nav
+          className="pxh-nav"
+          aria-label="Điều hướng chính"
+        >
 
-        {/* ==========================================
-            2. THANH ĐIỀU HƯỚNG
-            ========================================== */}
-
-        <nav className="nav">
-
-          {/* end giúp chỉ active tại trang chủ */}
+          {/* Trang chủ */}
           <NavLink to="/" end>
             Trang chủ
           </NavLink>
 
-          {/* Chuyển đến trang giới thiệu */}
+          {/* Trang giới thiệu */}
           <NavLink to="/about">
             Giới thiệu
           </NavLink>
 
-          {/* Chỉ hiển thị khi người dùng đã đăng nhập */}
-          {user && (
-            <NavLink to="/my-orders">
-              Đơn của tôi
-            </NavLink>
-          )}
-
-          {/* Chỉ Admin được nhìn thấy mục Quản trị */}
-          {user?.role === "admin" && (
-            <NavLink to="/admin/products">
-              Quản trị
-            </NavLink>
-          )}
-
         </nav>
 
+        {/* Khu vực tài khoản và giỏ hàng */}
+        <div className="pxh-header-actions">
 
-        {/* ==========================================
-            3. TÀI KHOẢN VÀ GIỎ HÀNG
-            ========================================== */}
+          {/* Avatar, lời chào và menu tài khoản */}
+          <AccountMenu />
 
-        <div className="header-actions">
-
-          {/* Kiểm tra trạng thái đăng nhập */}
-          {loading ? (
-
-            /* Đang kiểm tra phiên đăng nhập */
-            <span className="hello">
-              Đang tải...
-            </span>
-
-          ) : user ? (
-
-            /* Giao diện khi đã đăng nhập */
-            <>
-
-              {/* Hiển thị họ tên người dùng */}
-              <span className="hello">
-                Chào, {user.fullName}
-              </span>
-
-              {/* Hiển thị vai trò nếu là Admin */}
-              {user.role === "admin" && (
-                <span className="admin-badge">
-                  Admin
-                </span>
-              )}
-
-              {/* Nút đăng xuất */}
-              <button
-                type="button"
-                className="logout-btn"
-                onClick={logout}
-              >
-                Đăng xuất
-              </button>
-
-            </>
-
-          ) : (
-
-            /* Giao diện khi chưa đăng nhập */
-            <Link
-              to="/login"
-              className="login-link"
-            >
-              Đăng nhập
-            </Link>
-
-          )}
-
-          {/* Chuyển đến trang giỏ hàng */}
-          <Link to="/cart" className="cart-link">
-            🛒 Giỏ hàng ({count})
-          </Link>
+          {/* Giỏ hàng và popup xem nhanh */}
+          <MiniCart />
 
         </div>
 
