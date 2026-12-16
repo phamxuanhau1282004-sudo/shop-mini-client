@@ -760,3 +760,232 @@
     }
   
   }
+  /* ==========================================
+   CHI TIẾT ĐƠN HÀNG
+   ========================================== */
+
+.pxh-order-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .pxh-order-detail > h3 {
+    font-size: 17px;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  
+  /* Khung thông tin hai cột */
+  .pxh-order-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+  
+  .pxh-order-info-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  
+  .pxh-order-info-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 3px solid #2563eb;
+  }
+  
+  .pxh-order-info-card p {
+    color: #475569;
+    font-size: 13px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-order-info-card h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+  }
+  
+  /* Thông tin phụ trong bảng */
+  .pxh-table-subtext {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+  }
+  
+  /* ==========================================
+     TRẠNG THÁI THANH TOÁN
+     ========================================== */
+  
+  .pxh-payment-status {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  
+  .pxh-payment-status.unpaid {
+    background: #ffedd5;
+    color: #c2410c;
+  }
+  
+  .pxh-payment-status.paid {
+    background: #dcfce7;
+    color: #15803d;
+  }
+  
+  .pxh-payment-status.refund_required {
+    background: #fef9c3;
+    color: #a16207;
+  }
+  
+  .pxh-payment-status.refunded {
+    background: #f1f5f9;
+    color: #475569;
+  }
+  
+  /* Tổng thanh toán */
+  .pxh-order-grand-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #e2e8f0;
+    padding: 18px 0;
+    font-size: 16px;
+  }
+  
+  .pxh-order-grand-total strong:last-child {
+    color: #dc2626;
+    font-size: 24px;
+  }
+  
+  /* Cập nhật trạng thái */
+  .pxh-order-update {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  
+  .pxh-order-update label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1d4ed8;
+  }
+  
+  /* ==========================================
+     QUẢN LÝ KHÁCH HÀNG
+     ========================================== */
+  
+  .pxh-customer-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .pxh-customer-cell strong {
+    display: block;
+    font-size: 14px;
+  }
+  
+  .pxh-customer-cell small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+  }
+  
+  /* Avatar nhỏ */
+  .pxh-customer-avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #2563eb;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+  }
+  
+  /* Thông tin hồ sơ */
+  .pxh-customer-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    background: #eff6ff;
+  }
+  
+  .pxh-customer-profile h2 {
+    font-size: 22px;
+    color: #0f172a;
+  }
+  
+  .pxh-customer-profile p {
+    font-size: 14px;
+    color: #475569;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-customer-profile small {
+    color: #2563eb;
+  }
+  
+  /* Avatar lớn trong Modal */
+  .pxh-customer-avatar-large {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    object-fit: cover;
+  }
+  
+  /* Giá trị đơn hàng đã hoàn thành */
+  .pxh-customer-total {
+    color: #2563eb;
+    overflow-wrap: anywhere;
+  }
+  
+  /* ==========================================
+     RESPONSIVE
+     ========================================== */
+  
+  @media (max-width: 600px) {
+  
+    .pxh-order-info-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .pxh-customer-profile {
+      flex-direction: column;
+      text-align: center;
+    }
+  
+    .pxh-order-grand-total {
+      flex-wrap: wrap;
+    }
+  
+    .pxh-order-grand-total strong:last-child {
+      font-size: 21px;
+    }
+  
+  }

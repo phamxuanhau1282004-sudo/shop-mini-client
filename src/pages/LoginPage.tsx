@@ -146,19 +146,34 @@ export default function LoginPage() {
       setPassword("");
 
       // Kiểm tra quyền tài khoản sau khi đăng nhập
+// Kiểm tra quyền tài khoản
 if (account.role === "admin") {
 
-  // Quản trị viên chuyển đến Dashboard
+  // Quản trị viên luôn chuyển đến Dashboard
   navigate("/admin", {
     replace: true,
   });
 
 } else {
 
-  // Khách hàng quay về trang cần truy cập
-  navigate(from, {
-    replace: true,
-  });
+  // Lấy pathname của trang cần quay lại
+  const fromPath = new URL(
+    from,
+    window.location.origin
+  ).pathname.toLowerCase();
+
+  // Kiểm tra đường dẫn quản trị
+  const isAdminPath =
+    fromPath === "/admin" ||
+    fromPath.startsWith("/admin/");
+
+  // Khách hàng không chuyển vào trang Admin
+  navigate(
+    isAdminPath ? "/" : from,
+    {
+      replace: true,
+    }
+  );
 
 }
 

@@ -34,6 +34,14 @@ import AdminProductsPage
 import AdminCategoriesPage
   from "./pages/admin/AdminCategoriesPage";
 
+// Trang quản lý đơn hàng
+import AdminOrdersPage
+  from "./pages/admin/AdminOrdersPage";
+
+// Trang quản lý khách hàng
+import AdminCustomersPage
+  from "./pages/admin/AdminCustomersPage";
+
 // Import CSS chung
 import "./App.css";
 
@@ -150,61 +158,46 @@ export default function App() {
           CHỈ ADMIN ĐƯỢC TRUY CẬP
           ================================== */}
 
-      <Route
-        path="admin"
-        element={
-          <ProtectedRoute role="admin">
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-      >
+          <Route
+            path="admin"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
 
-        {/* Dashboard */}
-        <Route
-          index
-          element={<DashboardPage />}
-        />
-
-        {/* Quản lý danh mục */}
-        {/* Quản lý danh mục */}
-        <Route
-          path="categories"
-          element={<AdminCategoriesPage />}
-        />
-
-        {/* Quản lý sản phẩm */}
-        <Route
-          path="products"
-          element={<AdminProductsPage />}
-        />
-
-        {/* Quản lý đơn hàng */}
-        <Route
-          path="orders"
-          element={
-            <AdminComingSoon
-              title="Quản lý đơn hàng"
+            <Route
+              index
+              element={<DashboardPage />}
             />
-          }
-        />
 
-        {/* Quản lý khách hàng */}
-        <Route
-          path="customers"
-          element={
-            <AdminComingSoon
-              title="Quản lý khách hàng"
+            <Route
+              path="categories"
+              element={<AdminCategoriesPage />}
             />
-          }
-        />
 
-        {/* Đường dẫn quản trị không tồn tại */}
-        <Route
-          path="*"
-          element={<NotFoundPage />}
-        />
+            <Route
+              path="products"
+              element={<AdminProductsPage />}
+            />
 
-      </Route>
+            <Route
+              path="orders"
+              element={<AdminOrdersPage />}
+            />
+
+            <Route
+              path="customers"
+              element={<AdminCustomersPage />}
+            />
+
+            <Route
+              path="*"
+              element={<NotFoundPage />}
+            />
+
+          </Route>
 
     </Routes>
   );

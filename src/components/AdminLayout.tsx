@@ -73,20 +73,24 @@ import {
         .toUpperCase() || "A";
   
     // ==========================================
-    // XỬ LÝ ĐĂNG XUẤT
-    // ==========================================
+// XỬ LÝ ĐĂNG XUẤT ADMIN
+// ==========================================
+
+const handleLogout = () => {
+
+    // Xóa phiên đăng nhập
+    logout();
   
-    const handleLogout = () => {
+    // Chuyển về đăng nhập
+    // Không giữ đường dẫn Admin cũ
+    navigate("/login", {
+      replace: true,
+      state: {
+        from: "/",
+      },
+    });
   
-      // Xóa phiên đăng nhập
-      logout();
-  
-      // Chuyển về trang đăng nhập
-      navigate("/login", {
-        replace: true,
-      });
-  
-    };
+  };
   
     return (
       <div className="pxh-admin-layout">
