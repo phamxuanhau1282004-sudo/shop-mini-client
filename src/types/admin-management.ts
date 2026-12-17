@@ -68,7 +68,7 @@ export type AdminOrder = {
   email: string | null;
   total: number;
   status: AdminOrderStatus;
-  paymentMethod: "cod" | "sepay";
+  paymentMethod: "cod" | "sepay" | "payos";
   paymentStatus: PaymentStatus;
   createdAt: string;
 };

@@ -47,22 +47,6 @@ import AccountPage from "./pages/AccountPage";
 // Import CSS chung
 import "./App.css";
 
-// Component tạm cho các trang sắp phát triển
-function AdminComingSoon({
-  title,
-}: {
-  title: string;
-}) {
-  return (
-    <section className="pxh-dashboard-card">
-      <h3>{title}</h3>
-      <p>
-        Chức năng sẽ được cập nhật ở giai đoạn tiếp theo.
-      </p>
-    </section>
-  );
-}
-
 // ==========================================
 // COMPONENT ĐỊNH TUYẾN CHÍNH
 // ==========================================

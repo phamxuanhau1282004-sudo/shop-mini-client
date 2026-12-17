@@ -332,26 +332,68 @@
      8. MODAL CHI TIẾT ĐƠN HÀNG
   ========================================== */
   
-  .pxh-order-dialog {
+  /* ==========================================
+   8. MODAL CHI TIẾT ĐƠN HÀNG
+========================================== */
+
+/* Khung Modal chính */
+.pxh-order-dialog {
+    /* Căn giữa màn hình */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+  
+    /* Kích thước Modal */
     width: 760px;
-    max-width: calc(100vw - 30px);
+    max-width: calc(100vw - 32px);
     max-height: 85vh;
+    height: fit-content;
+    box-sizing: border-box;
+  
+    /* Thiết kế giao diện */
     padding: 0;
     border: none;
     border-radius: 14px;
+    background: #ffffff;
     color: #0f172a;
+  
+    /* Đổ bóng */
     box-shadow: 0 15px 50px rgba(15, 23, 42, 0.2);
+  
+    /* Cuộn khi nội dung quá dài */
     overflow-y: auto;
   }
   
+  /* Nền tối và làm mờ phía sau Modal */
   .pxh-order-dialog::backdrop {
     background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
   }
   
+  /* Hiệu ứng xuất hiện Modal */
+  .pxh-order-dialog[open] {
+    animation: pxh-order-modal-in 0.2s ease-out;
+  }
+  
+  /* Hiệu ứng phóng to nhẹ */
+  @keyframes pxh-order-modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  
+  /* Nội dung bên trong Modal */
   .pxh-order-dialog-inner {
     padding: 25px;
   }
   
+  /* Tiêu đề Modal */
   .pxh-order-dialog-header {
     display: flex;
     align-items: center;
@@ -364,17 +406,27 @@
   
   .pxh-order-dialog-header h3 {
     margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
   }
   
+  /* Nút đóng Modal */
   .pxh-close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: 36px;
     height: 36px;
+    padding: 0;
     border: none;
     border-radius: 50%;
     background: #f1f5f9;
     color: #475569;
     font-size: 25px;
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
   }
   
   .pxh-close-button:hover {
@@ -382,22 +434,30 @@
     color: #dc2626;
   }
   
+  /* Khung thông tin giao hàng */
   .pxh-order-address {
     padding: 15px;
     margin: 20px 0;
+    border: 1px solid #e2e8f0;
     border-radius: 10px;
     background: #f8fafc;
   }
   
   .pxh-order-address h4 {
     margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 15px;
+    color: #0f172a;
   }
   
   .pxh-order-address p {
+    margin: 6px 0;
     font-size: 14px;
+    color: #475569;
     overflow-wrap: anywhere;
   }
   
+  /* Tổng tiền đơn hàng */
   .pxh-modal-total {
     display: flex;
     align-items: center;
@@ -410,15 +470,25 @@
   
   .pxh-modal-total strong {
     color: #dc2626;
-    font-size: 22px;
+    font-size: 24px;
+    font-weight: 800;
   }
   
+  /* Khu vực nút đóng bên dưới */
   .pxh-modal-footer {
     display: flex;
     justify-content: flex-end;
     margin-top: 15px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
   }
   
+  /* Tắt hiệu ứng nếu người dùng hạn chế chuyển động */
+  @media (prefers-reduced-motion: reduce) {
+    .pxh-order-dialog[open] {
+      animation: none;
+    }
+  }
   
   /* ==========================================
      9. RESPONSIVE
@@ -443,3 +513,177 @@
     }
   
   }
+  /* ==========================================
+   GIAI ĐOẠN 10 - TÀI KHOẢN GOOGLE
+========================================== */
+
+/* Thông tin tài khoản */
+
+.pxh-account-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pxh-account-identity strong {
+  overflow-wrap: anywhere;
+}
+
+/* Nhãn tài khoản Google */
+
+.pxh-google-account-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  padding: 4px 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+
+/* Khung bảo mật tài khoản */
+
+.pxh-google-security {
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.pxh-google-security h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+  color: #0f172a;
+}
+
+/* Thông báo dành cho tài khoản Google */
+
+.pxh-google-security-notice {
+  background: #eff6ff;
+  padding: 20px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+}
+
+.pxh-google-security-notice h3 {
+  margin: 0 0 12px;
+  color: #1d4ed8;
+  font-size: 17px;
+}
+
+.pxh-google-security-notice p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+/* Liên kết quản lý bảo mật */
+
+.pxh-google-security-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 16px;
+  color: #ffffff;
+  background: #2563eb;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.pxh-google-security-link:hover {
+  background: #1d4ed8;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+  .pxh-google-security {
+    padding: 16px;
+  }
+
+  .pxh-google-security-notice {
+    padding: 16px;
+  }
+
+}
+/* ==========================================
+   THIẾT LẬP MẬT KHẨU CHO TÀI KHOẢN GOOGLE
+========================================== */
+
+/* Nội dung hướng dẫn */
+
+.pxh-password-setup-description {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+/* Khung xác nhận Google */
+
+.pxh-password-google-confirm {
+  margin-top: 20px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.pxh-password-google-confirm h3 {
+  font-size: 16px;
+  color: #1e293b;
+  margin: 0 0 10px;
+}
+
+.pxh-password-google-confirm p {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* Nút quay lại chỉnh sửa */
+
+.pxh-password-cancel {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 16px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pxh-password-cancel:hover {
+  background: #f1f5f9;
+}
+
+.pxh-password-cancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Thông báo thành công */
+
+.pxh-password-setup-success {
+  padding: 15px 18px;
+  margin-bottom: 18px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}

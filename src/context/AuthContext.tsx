@@ -121,6 +121,33 @@ export function AuthProvider({
   };
 
   // ==========================================
+  // ĐĂNG NHẬP BẰNG GOOGLE
+  // ==========================================
+
+  const loginWithGoogle = async (
+
+    credential: string,
+
+    remember = false
+
+  ) => {
+
+    // Gửi Google Token đến Backend
+    const { token, user: account } =
+      await authService.loginWithGoogle(
+        credential
+      );
+
+    // Sử dụng lại chức năng ghi nhớ đăng nhập
+    return saveSession(
+      token,
+      account,
+      remember
+    );
+
+  };
+
+  // ==========================================
   // 4. ĐĂNG KÝ
   // ==========================================
 
@@ -181,6 +208,7 @@ const updateUser = (account: User) => {
     user,
     loading,
     login,
+    loginWithGoogle,
     register,
     logout,
     updateUser,

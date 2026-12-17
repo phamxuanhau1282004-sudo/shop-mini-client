@@ -25,6 +25,9 @@ import { formatPrice } from "../utils/format";
 // LAB 8: Import Hook xác thực
 import { useAuth } from "../hooks/useAuth";
 
+import type { PaymentMethod } from "../types/api";
+
+import "../styles/payment.css";
 
 // ==========================================
 // KHAI BÁO KIỂU DỮ LIỆU FORM
@@ -81,6 +84,9 @@ export default function CheckoutPage() {
   // Ngăn người dùng gửi đơn nhiều lần liên tiếp
   const submitLock = useRef(false);
 
+  // Mặc định thanh toán khi nhận hàng
+  const [paymentMethod, setPaymentMethod] =
+  useState<PaymentMethod>("cod");
 
   // ==========================================
   // 1. KIỂM TRA GIỎ HÀNG
@@ -230,6 +236,9 @@ export default function CheckoutPage() {
 
         // Địa chỉ giao hàng
         address: form.address.trim(),
+
+        // Phương thức thanh toán được chọn
+        paymentMethod,
 
         // Gửi danh sách mã sản phẩm và số lượng
         items: items.map((item) => ({
@@ -392,6 +401,82 @@ export default function CheckoutPage() {
 
         </label>
 
+        {/* Phương thức thanh toán */}
+<fieldset className="pxh-payment-methods">
+
+<legend>Phương thức thanh toán</legend>
+
+{/* Thanh toán COD */}
+<label
+  className={
+    `pxh-payment-option ${
+      paymentMethod === "cod"
+        ? "selected"
+        : ""
+    }`
+  }
+>
+
+  <input
+    type="radio"
+    name="paymentMethod"
+    value="cod"
+    checked={paymentMethod === "cod"}
+    disabled={submitting}
+    onChange={() => setPaymentMethod("cod")}
+  />
+
+  <span className="pxh-payment-icon">🚚</span>
+
+  <span>
+    <strong>
+      Thanh toán khi nhận hàng
+    </strong>
+
+    <small>
+      Thanh toán tiền mặt khi nhận sản phẩm.
+    </small>
+  </span>
+
+</label>
+
+{/* Thanh toán payOS */}
+<label
+  className={
+    `pxh-payment-option ${
+      paymentMethod === "payos"
+        ? "selected"
+        : ""
+    }`
+  }
+>
+
+  <input
+    type="radio"
+    name="paymentMethod"
+    value="payos"
+    checked={paymentMethod === "payos"}
+    disabled={submitting}
+    onChange={() => setPaymentMethod("payos")}
+  />
+
+  <span className="pxh-payment-icon">💳</span>
+
+  <span>
+
+    <strong>
+      Thanh toán online bằng payOS
+    </strong>
+
+    <small>
+      Quét mã QR bằng ứng dụng ngân hàng.
+    </small>
+
+  </span>
+
+</label>
+
+</fieldset>
 
         {/* ==========================================
             THÔNG BÁO LỖI VÀ NÚT ĐẶT HÀNG
@@ -414,7 +499,9 @@ export default function CheckoutPage() {
           {/* Thay đổi nội dung khi đang gửi đơn */}
           {submitting
             ? "Đang gửi đơn hàng..."
-            : `Đặt hàng · ${formatPrice(total)}`}
+            : paymentMethod === "payos"
+              ? "Đặt hàng và thanh toán online"
+              : `Đặt hàng · ${formatPrice(total)}`}
 
         </button>
 

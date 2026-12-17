@@ -42,4 +42,5 @@ import type {
   export const PAYMENT_METHOD_LABELS = {
     cod: "Thanh toán khi nhận hàng",
     sepay: "Chuyển khoản SePay",
+    payos: "Chuyển khoản payOS",
   };

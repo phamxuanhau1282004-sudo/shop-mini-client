@@ -19,6 +19,12 @@ export type AuthContextValue = {
     remember?: boolean
   ) => Promise<User>;
 
+  // Hàm đăng nhập bằng Google
+  loginWithGoogle: (
+    credential: string,
+    remember?: boolean
+  ) => Promise<User>;
+
   // Đăng ký tài khoản
   register: (
     fullName: string,

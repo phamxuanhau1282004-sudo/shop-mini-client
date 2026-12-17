@@ -49,12 +49,24 @@ export type ProductPage = {
   totalPages: number;     // Tổng số trang
 };
 
+// Phương thức thanh toán được hỗ trợ
+export type PaymentMethod =
+  | "cod"
+  | "payos";
+
+// Trạng thái thanh toán
+export type PaymentStatus =
+  | "unpaid"
+  | "paid"
+  | "refund_required"
+  | "refunded";
+
 // Kiểu dữ liệu gửi lên khi đặt hàng
 export type OrderInput = {
   customerName: string;   // Họ tên khách hàng
   phone: string;          // Số điện thoại
   address: string;        // Địa chỉ giao hàng
-
+  paymentMethod?: PaymentMethod;
   // Danh sách sản phẩm đặt mua
   items: {
     productId: number;    // Mã sản phẩm
@@ -71,7 +83,9 @@ export type Order = {
   total: number;          // Tổng tiền đơn hàng
   status: string;         // Trạng thái đơn hàng
   createdAt: string;      // Ngày tạo đơn hàng
+  paymentMethod: PaymentMethod | "sepay";
 
+  paymentStatus: PaymentStatus;
   // Danh sách chi tiết đơn hàng
   items: {
     productId: number;    // Mã sản phẩm

@@ -58,3 +58,27 @@ export async function getMe(): Promise<User> {
   // Trả về thông tin người dùng
   return res.data;
 }
+
+// ==========================================
+// ĐĂNG NHẬP BẰNG GOOGLE
+// ==========================================
+
+export async function loginWithGoogle(
+  credential: string
+): Promise<AuthResponse> {
+
+  // Gửi Google ID Token đến Backend
+  const res = await api.post<AuthResponse>(
+
+    "/auth/google",
+
+    {
+      credential,
+    }
+
+  );
+
+  // Trả thông tin tài khoản và JWT
+  return res.data;
+
+}

@@ -3985,3 +3985,100 @@ button {
   }
 
 }
+/* ==========================================
+   GIAI ĐOẠN 10 - GOOGLE SIGN-IN
+========================================== */
+
+.pxh-google-auth {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Khung nút Google */
+
+.pxh-google-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+}
+
+/* Vô hiệu hóa khi đang xử lý */
+
+.pxh-google-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Thông báo đang xử lý */
+
+.pxh-google-loading {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #2563eb;
+}
+
+/* Thông báo lỗi */
+
+.pxh-google-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 480px) {
+
+  .pxh-google-auth {
+    margin-top: 8px;
+  }
+
+}
+/* ==========================================
+   ĐỒNG BỘ NÚT ĐĂNG NHẬP VÀ GIỎ HÀNG
+========================================== */
+
+.pxh-login-link,
+.pxh-cart-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Kích thước đồng nhất */
+  width: 150px;
+  height: 44px;
+
+  padding: 0 12px;
+  gap: 8px;
+
+  /* Căn chỉnh giao diện */
+  box-sizing: border-box;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Responsive trên điện thoại */
+
+@media (max-width: 576px) {
+
+  .pxh-login-link,
+  .pxh-cart-trigger {
+    width: 120px;
+    height: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+}

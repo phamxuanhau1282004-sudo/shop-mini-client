@@ -19,6 +19,10 @@ import { getErrorMessage } from "../services/api";
 import AuthLayout from "../components/AuthLayout";
 import PasswordInput from "../components/PasswordInput";
 
+// Import Component đăng ký bằng Google
+import GoogleSignInButton
+  from "../components/GoogleSignInButton";
+
 // Component đăng ký tài khoản
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -231,15 +235,16 @@ export default function RegisterPage() {
           <span>Hoặc</span>
         </div>
 
-        {/* Google sẽ được kết nối ở giai đoạn 9 */}
-        <button
-          className="pxh-google-button"
-          type="button"
-          disabled
-        >
-          <span className="pxh-google-icon">G</span>
-          Đăng ký bằng Google (sắp có)
-        </button>
+        {/* Đăng ký bằng tài khoản Google */}
+        <GoogleSignInButton
+
+        mode="register"
+
+        disabled={submitting}
+
+        onBusyChange={setSubmitting}
+
+        />
 
         {/* Chuyển về trang đăng nhập */}
         <p className="pxh-auth-switch">

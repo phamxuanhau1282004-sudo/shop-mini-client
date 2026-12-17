@@ -19,6 +19,10 @@ import { getErrorMessage } from "../services/api";
 import AuthLayout from "../components/AuthLayout";
 import PasswordInput from "../components/PasswordInput";
 
+// Import Component đăng nhập Google
+import GoogleSignInButton
+  from "../components/GoogleSignInButton";
+
 // Khóa lưu email ghi nhớ trong localStorage
 const REMEMBER_EMAIL_KEY = "shopmini-remember-email";
 
@@ -298,20 +302,18 @@ if (account.role === "admin") {
           <span>Hoặc</span>
         </div>
 
-        {/* Đăng nhập Google - Giai đoạn 9 */}
-        <button
-          className="pxh-google-button"
-          type="button"
-          disabled
-        >
+        {/* Đăng nhập bằng Google */}
+          <GoogleSignInButton
 
-          <span className="pxh-google-icon">
-            G
-          </span>
+          mode="login"
 
-          Đăng nhập bằng Google (sắp có)
+          remember={remember}
 
-        </button>
+          disabled={submitting}
+
+          onBusyChange={setSubmitting}
+
+          />
 
         {/* Chuyển sang trang đăng ký */}
         <p className="pxh-auth-switch">
