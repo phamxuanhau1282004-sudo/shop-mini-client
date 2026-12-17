@@ -1,0 +1,489 @@
+
+/* ==========================================
+   1. KHUNG POPUP CHÍNH
+========================================== */
+
+.pxh-detail-dialog {
+    position: fixed;
+    inset: 0;
+    width: 900px;
+    max-width: calc(100vw - 32px);
+    max-height: 88vh;
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #0f172a;
+    box-sizing: border-box;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+  }
+  
+  .pxh-detail-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: pxh-detail-in 0.2s ease-out;
+  }
+  
+  .pxh-detail-dialog * {
+    box-sizing: border-box;
+  }
+  
+  /* Nền tối bên ngoài */
+  
+  .pxh-detail-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(3px);
+  }
+  
+  @keyframes pxh-detail-in {
+  
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  
+  }
+  
+  
+  /* ==========================================
+     2. TIÊU ĐỀ POPUP
+  ========================================== */
+  
+  .pxh-detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 15px;
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .pxh-detail-header h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 750;
+  }
+  
+  .pxh-detail-header p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: #64748b;
+  }
+  
+  /* Nút X */
+  
+  .pxh-detail-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .pxh-detail-close:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  
+  /* ==========================================
+     3. NỘI DUNG POPUP
+  ========================================== */
+  
+  .pxh-detail-body {
+    min-height: 0;
+    padding: 25px 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  
+  .pxh-detail-loading {
+    padding: 40px 20px;
+    color: #64748b;
+    text-align: center;
+  }
+  
+  
+  /* ==========================================
+     4. THÔNG TIN GIAO HÀNG VÀ THANH TOÁN
+  ========================================== */
+  
+  .pxh-detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 18px;
+    margin-bottom: 26px;
+  }
+  
+  .pxh-detail-info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  
+  .pxh-detail-info-card h3 {
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  
+  .pxh-detail-info-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  
+  .pxh-detail-info-field > span {
+    color: #64748b;
+    font-size: 12px;
+  }
+  
+  .pxh-detail-info-field > strong {
+    color: #0f172a;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-detail-warning {
+    padding: 11px;
+    border: 1px solid #fed7aa;
+    border-radius: 7px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  
+  
+  /* ==========================================
+     5. TIÊU ĐỀ DANH SÁCH SẢN PHẨM
+  ========================================== */
+  
+  .pxh-detail-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  
+  .pxh-detail-section-heading h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  
+  .pxh-detail-section-heading span {
+    color: #64748b;
+    font-size: 12px;
+  }
+  
+  
+  /* ==========================================
+     6. BẢNG CHI TIẾT SẢN PHẨM
+  ========================================== */
+  
+  .pxh-order-detail-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+  
+  .pxh-order-detail-table {
+    width: 100%;
+    min-width: 530px;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+  
+  .pxh-order-detail-table th {
+    padding: 14px 12px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  .pxh-order-detail-table td {
+    padding: 14px 12px;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  
+  .pxh-order-detail-table th:first-child {
+    width: 48%;
+  }
+  
+  .pxh-order-detail-table th:nth-child(3),
+  .pxh-order-detail-table td:nth-child(3) {
+    text-align: center;
+  }
+  
+  .pxh-order-detail-table th:last-child,
+  .pxh-order-detail-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+  }
+  
+  .pxh-order-detail-table tbody tr:hover {
+    background: #f8fafc;
+  }
+  
+  
+  /* ==========================================
+     7. ẢNH VÀ TÊN SẢN PHẨM
+  ========================================== */
+  
+  .pxh-order-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 150px;
+  }
+  
+  .pxh-order-product-cell > strong {
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-order-item-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    padding: 4px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  
+  .pxh-order-item-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  
+  .pxh-order-item-image span {
+    font-size: 25px;
+  }
+  
+  
+  /* ==========================================
+     8. TỔNG TIỀN ĐƠN HÀNG
+  ========================================== */
+  
+  .pxh-detail-summary {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f8fafc;
+    border-radius: 10px;
+  }
+  
+  .pxh-detail-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 15px;
+    color: #64748b;
+    font-size: 13px;
+  }
+  
+  .pxh-detail-summary-row strong {
+    color: #0f172a;
+    font-weight: 600;
+  }
+  
+  .pxh-detail-grand-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+  }
+  
+  .pxh-detail-grand-total span {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  
+  .pxh-detail-grand-total strong {
+    color: #dc2626;
+    font-size: 25px;
+    font-weight: 800;
+  }
+  
+  
+  /* ==========================================
+     9. FOOTER POPUP
+  ========================================== */
+  
+  .pxh-detail-footer {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 18px 28px;
+    border-top: 1px solid #e2e8f0;
+    background: #ffffff;
+  }
+  
+  .pxh-detail-primary,
+  .pxh-detail-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  /* Nút đóng */
+  
+  .pxh-detail-secondary {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+  }
+  
+  .pxh-detail-secondary:hover {
+    background: #f1f5f9;
+  }
+  
+  /* Nút thanh toán */
+  
+  .pxh-detail-primary {
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    color: #ffffff;
+  }
+  
+  .pxh-detail-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+  
+  
+  /* ==========================================
+     10. RESPONSIVE
+  ========================================== */
+  
+  @media (max-width: 768px) {
+  
+    .pxh-detail-dialog {
+      max-width: calc(100vw - 24px);
+      max-height: 92vh;
+    }
+  
+    .pxh-detail-header {
+      padding: 18px;
+    }
+  
+    .pxh-detail-header h2 {
+      font-size: 18px;
+    }
+  
+    .pxh-detail-body {
+      padding: 18px;
+    }
+  
+    .pxh-detail-info-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  
+    .pxh-detail-info-card {
+      padding: 16px;
+    }
+  
+    .pxh-detail-footer {
+      padding: 15px 18px;
+    }
+  
+    .pxh-order-item-image {
+      width: 48px;
+      height: 48px;
+    }
+  
+    .pxh-detail-grand-total strong {
+      font-size: 21px;
+    }
+  
+  }
+  
+  @media (max-width: 400px) {
+  
+    .pxh-detail-footer {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+  
+    .pxh-detail-primary,
+    .pxh-detail-secondary {
+      width: 100%;
+    }
+  
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+  
+    .pxh-detail-dialog[open] {
+      animation: none;
+    }
+  
+  }
+  

@@ -687,3 +687,390 @@
   font-size: 14px;
   line-height: 1.6;
 }
+
+/* ==========================================
+   10. NÂNG CẤP TRANG ĐƠN HÀNG CỦA TÔI
+========================================== */
+
+.pxh-orders-page {
+  min-width: 0;
+}
+
+.pxh-orders-page * {
+  box-sizing: border-box;
+}
+
+.pxh-orders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.pxh-orders-heading h3 {
+  margin: 0 0 8px;
+  color: #0f172a;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.pxh-orders-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+
+/* ==========================================
+   11. THANH TÌM KIẾM
+========================================== */
+
+.pxh-orders-search {
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.pxh-orders-search .pxh-search-control {
+  width: 100%;
+  min-width: 0;
+}
+
+.pxh-orders-search .pxh-search-input-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.pxh-account-content .pxh-orders-search
+.pxh-search-input {
+  min-width: 0;
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+.pxh-account-content .pxh-orders-search
+.pxh-search-input:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+
+/* ==========================================
+   12. BỘ LỌC ĐƠN HÀNG
+========================================== */
+
+.pxh-orders-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pxh-orders-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.pxh-orders-filters label > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.pxh-account-content .pxh-orders-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pxh-orders-filters select:hover {
+  border-color: #93c5fd;
+}
+
+
+/* ==========================================
+   13. BẢNG ĐƠN HÀNG
+========================================== */
+
+.pxh-orders-result {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pxh-orders-result strong {
+  color: #0f172a;
+}
+
+.pxh-orders-enhanced-table {
+  width: 100%;
+  min-width: 790px;
+  border-collapse: collapse;
+}
+
+.pxh-orders-enhanced-table th {
+  background: #f8fafc;
+  padding: 14px 10px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pxh-orders-enhanced-table td {
+  padding: 18px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pxh-orders-enhanced-table tbody tr {
+  transition: background 0.2s;
+}
+
+.pxh-orders-enhanced-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.pxh-orders-id {
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pxh-orders-total {
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+/* ==========================================
+   14. THÔNG TIN THANH TOÁN
+========================================== */
+
+.pxh-orders-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.pxh-orders-method {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Chưa thanh toán */
+
+.pxh-pay-status-unpaid {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+/* Đã thanh toán */
+
+.pxh-pay-status-paid {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+/* Cần hoàn tiền */
+
+.pxh-pay-status-refund_required {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+/* Đã hoàn tiền */
+
+.pxh-pay-status-refunded {
+  color: #1d4ed8;
+  background: #dbeafe;
+}
+
+.pxh-orders-expired {
+  font-size: 11px;
+  color: #dc2626;
+  font-weight: 500;
+}
+
+
+/* ==========================================
+   15. CÁC NÚT THAO TÁC
+========================================== */
+
+.pxh-orders-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.pxh-orders-actions .pxh-view-order,
+.pxh-order-pay-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pxh-orders-actions .pxh-view-order {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #2563eb;
+}
+
+.pxh-orders-actions .pxh-view-order:hover {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+/* Nút thanh toán ngay */
+
+.pxh-order-pay-button {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.pxh-order-pay-button:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+
+/* ==========================================
+   16. TRẠNG THÁI DANH SÁCH RỖNG
+========================================== */
+
+.pxh-orders-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  min-height: 200px;
+  padding: 35px 20px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.pxh-orders-empty-icon {
+  font-size: 48px;
+}
+
+.pxh-orders-empty h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 17px;
+}
+
+.pxh-orders-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.pxh-orders-empty .pxh-order-pay-button {
+  padding: 12px 22px;
+  font-size: 13px;
+}
+
+
+/* ==========================================
+   17. HIỆU ỨNG ĐANG TẢI
+========================================== */
+
+.pxh-orders-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: pxh-orders-spin 0.8s linear infinite;
+}
+
+@keyframes pxh-orders-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================
+   18. RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+  .pxh-orders-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .pxh-orders-heading h3 {
+    font-size: 18px;
+  }
+
+  .pxh-orders-filters {
+    gap: 10px;
+  }
+
+  .pxh-orders-enhanced-table {
+    min-width: 750px;
+  }
+
+  .pxh-orders-page .pxh-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+}
+
+@media (max-width: 420px) {
+
+  .pxh-orders-filters {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pxh-orders-spinner {
+    animation: none;
+  }
+
+}

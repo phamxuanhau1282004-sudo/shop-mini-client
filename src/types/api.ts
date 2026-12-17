@@ -74,23 +74,106 @@ export type OrderInput = {
   }[];
 };
 
-// Kiểu dữ liệu đơn hàng nhận từ Backend
+
+// ==========================================
+// KIỂU DỮ LIỆU CHI TIẾT ĐƠN HÀNG
+// ==========================================
+
 export type Order = {
-  id: number;             // Mã đơn hàng
-  customerName: string;   // Tên khách hàng
-  phone: string;          // Số điện thoại
-  address: string;        // Địa chỉ
-  total: number;          // Tổng tiền đơn hàng
-  status: string;         // Trạng thái đơn hàng
-  createdAt: string;      // Ngày tạo đơn hàng
+
+  // Mã đơn hàng
+  id: number;
+
+  // Mã tài khoản đặt hàng
+  userId?: number;
+
+  // Họ tên người nhận
+  customerName: string;
+
+  // Số điện thoại
+  phone: string;
+
+  // Địa chỉ giao hàng
+  address: string;
+
+  // Tổng tiền
+  total: number;
+
+  // Trạng thái đơn hàng
+  status: string;
+
+  // Ngày đặt hàng
+  createdAt: string;
+
+  // Phương thức thanh toán
   paymentMethod: PaymentMethod | "sepay";
 
+  // Trạng thái thanh toán
   paymentStatus: PaymentStatus;
-  // Danh sách chi tiết đơn hàng
+
+  // Trạng thái giao dịch payOS
+  payosStatus?: string | null;
+
+  // Thời gian hết hạn thanh toán
+  paymentExpiresAt?: number | null;
+
+  // Số tiền thực tế đã nhận
+  paymentAmountReceived?: number | null;
+
+  // Danh sách sản phẩm đã đặt
   items: {
-    productId: number;    // Mã sản phẩm
-    name: string;         // Tên sản phẩm
-    quantity: number;     // Số lượng
-    unitPrice: number;    // Đơn giá
+
+    // Mã sản phẩm
+    productId: number;
+
+    // Tên sản phẩm
+    name: string;
+
+    // Hình ảnh sản phẩm
+    image?: string | null;
+
+    // Số lượng mua
+    quantity: number;
+
+    // Đơn giá tại thời điểm đặt hàng
+    unitPrice: number;
+
   }[];
+
+};
+
+
+// ==========================================
+// THÔNG TIN THANH TOÁN PAYOS
+// ==========================================
+
+export type PayOSPaymentInfo = {
+
+  // Đường dẫn thanh toán dự phòng
+  checkoutUrl: string;
+
+  // Mã giao dịch payOS
+  orderCode: number;
+
+  // Tổng số tiền phải thanh toán
+  amount: number;
+
+  // Thời điểm hết hạn Unix Timestamp
+  expiresAt: number;
+
+  // Dữ liệu tạo ảnh QR
+  qrCode: string | null;
+
+  // Mã ngân hàng
+  bin: string | null;
+
+  // Số tài khoản nhận tiền
+  accountNumber: string | null;
+
+  // Tên chủ tài khoản
+  accountName: string | null;
+
+  // Nội dung chuyển khoản
+  description: string | null;
+
 };

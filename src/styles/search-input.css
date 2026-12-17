@@ -1,0 +1,328 @@
+/* ==========================================
+   1. BỐ CỤC THANH TÌM KIẾM
+========================================== */
+
+.pxh-search-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+  
+  /* ==========================================
+     2. KHUNG NHẬP TÌM KIẾM
+  ========================================== */
+  
+  .pxh-search-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+  
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+  
+    box-sizing: border-box;
+  
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  
+  /* Hiệu ứng khi nhập */
+  
+  .pxh-search-input-wrapper:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+  }
+  
+  /* Ô nhập */
+  
+  .pxh-search-input-wrapper .pxh-search-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+  
+    margin: 0;
+    padding: 0 38px 0 40px;
+  
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+  
+    font-size: 14px;
+    color: #1e293b;
+    box-sizing: border-box;
+  }
+  
+  .pxh-search-input-wrapper .pxh-search-input:focus {
+    outline: none;
+    border: none;
+    box-shadow: none;
+  }
+  
+  .pxh-search-input::placeholder {
+    color: #94a3b8;
+  }
+  
+  /* ==========================================
+     3. BIỂU TƯỢNG KÍNH LÚP
+  ========================================== */
+  
+  .pxh-search-icon {
+    position: absolute;
+  
+    left: 14px;
+    top: 14px;
+  
+    width: 12px;
+    height: 12px;
+  
+    border: 2px solid #64748b;
+    border-radius: 50%;
+  
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  
+  .pxh-search-icon::after {
+    content: "";
+  
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+  
+    width: 6px;
+    height: 2px;
+  
+    background: #64748b;
+    border-radius: 2px;
+  
+    transform: rotate(45deg);
+  }
+  
+  /* ==========================================
+     4. NÚT XÓA NHANH
+  ========================================== */
+  
+  .pxh-search-clear {
+    position: absolute;
+  
+    top: 50%;
+    right: 8px;
+  
+    transform: translateY(-50%);
+  
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  
+    width: 28px;
+    height: 28px;
+    padding: 0;
+  
+    border: none;
+    border-radius: 50%;
+  
+    background: transparent;
+    color: #64748b;
+  
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+  
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  
+  .pxh-search-clear:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  /* ==========================================
+     5. NÚT REFRESH
+  ========================================== */
+  
+  .pxh-search-refresh {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  
+    flex-shrink: 0;
+  
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+  
+    background: #eff6ff;
+    color: #2563eb;
+  
+    box-sizing: border-box;
+    cursor: pointer;
+  
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  
+  .pxh-search-refresh:hover:not(:disabled) {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+  
+  .pxh-search-refresh:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .pxh-refresh-icon {
+    display: inline-block;
+    font-size: 26px;
+    line-height: 1;
+  }
+  
+  /* ==========================================
+     6. HIỆU ỨNG ĐANG TẢI
+  ========================================== */
+  
+  .pxh-refresh-spinning {
+    animation: pxh-refresh-spin 0.8s linear infinite;
+  }
+  
+  @keyframes pxh-refresh-spin {
+  
+    from {
+      transform: rotate(0deg);
+    }
+  
+    to {
+      transform: rotate(360deg);
+    }
+  
+  }
+  
+  /* ==========================================
+     7. RESPONSIVE
+  ========================================== */
+  
+  @media (max-width: 576px) {
+  
+    .pxh-search-control {
+      gap: 8px;
+    }
+  
+    .pxh-search-input-wrapper {
+      height: 42px;
+    }
+  
+    .pxh-search-refresh {
+      width: 42px;
+      height: 42px;
+    }
+  
+    .pxh-search-input-wrapper .pxh-search-input {
+      font-size: 13px;
+    }
+  
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+  
+    .pxh-refresh-spinning {
+      animation: none;
+    }
+  
+  }
+  /* ==========================================
+   TƯƠNG THÍCH VỚI SEARCH BAR HIỆN TẠI
+========================================== */
+
+/* Bố cục tìm kiếm */
+
+.search-bar .pxh-search-control {
+    flex: 1 1 280px;
+    width: auto;
+    min-width: 0;
+  }
+  
+  /* Đồng bộ chiều cao với select */
+  
+  .search-bar .pxh-search-input-wrapper,
+  .search-bar .pxh-search-refresh {
+    height: 46px;
+    min-height: 46px;
+  }
+  
+  /* Loại bỏ CSS input cũ gây trùng đường viền */
+  
+  .search-bar .pxh-search-input-wrapper
+  .pxh-search-input {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  
+    margin: 0;
+    padding: 0 40px;
+  
+    border: none;
+    border-radius: 0;
+  
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+  
+    flex: 1;
+    font-size: 14px;
+  }
+  
+  /* Không tạo thêm đường viền khi focus */
+  
+  .search-bar .pxh-search-input-wrapper
+  .pxh-search-input:focus {
+    outline: none;
+    border: none;
+    box-shadow: none;
+  }
+  
+  /* Đồng bộ danh sách lựa chọn */
+  
+  .search-bar select {
+    height: 46px;
+    min-height: 46px;
+    box-sizing: border-box;
+  }
+  
+  /* Responsive */
+  
+  @media (max-width: 768px) {
+  
+    .search-bar {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  
+    .search-bar .pxh-search-control {
+      width: 100%;
+      flex: 1 1 100%;
+    }
+  
+    .search-bar select {
+      flex: 1;
+      min-width: 0;
+    }
+  
+  }

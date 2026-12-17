@@ -1,88 +1,189 @@
-// Import kiểu dữ liệu danh mục và sắp xếp
+// Import kiểu dữ liệu
 import type {
   Category,
   ProductSort,
 } from "../types/api";
 
-// Khai báo dữ liệu truyền vào SearchBar
+// Import component tìm kiếm dùng chung
+import SearchInput from "./SearchInput";
+
+// ==========================================
+// 1. KHAI BÁO PROPS
+// ==========================================
+
 type Props = {
-  keyword: string;                                  // Từ khóa
-  categoryId: string;                               // ID danh mục
-  sort: ProductSort;                                // Kiểu sắp xếp
-  categories: Category[];                          // Danh sách danh mục
-  onKeywordChange: (value: string) => void;         // Đổi từ khóa
-  onCategoryChange: (value: string) => void;        // Đổi danh mục
-  onSortChange: (value: ProductSort) => void;       // Đổi sắp xếp
+
+  // Từ khóa tìm kiếm
+  keyword: string;
+
+  // ID danh mục đang chọn
+  categoryId: string;
+
+  // Kiểu sắp xếp
+  sort: ProductSort;
+
+  // Danh sách danh mục
+  categories: Category[];
+
+  // Trạng thái đang tải
+  loading?: boolean;
+
+  // Thay đổi từ khóa
+  onKeywordChange: (value: string) => void;
+
+  // Thay đổi danh mục
+  onCategoryChange: (value: string) => void;
+
+  // Thay đổi kiểu sắp xếp
+  onSortChange: (value: ProductSort) => void;
+
+  // Làm mới dữ liệu
+  onRefresh: () => void;
+
 };
 
-// Component thanh tìm kiếm
-export default function SearchBar(props: Props) {
+// ==========================================
+// 2. COMPONENT THANH TÌM KIẾM
+// ==========================================
+
+export default function SearchBar({
+
+  keyword,
+
+  categoryId,
+
+  sort,
+
+  categories,
+
+  loading = false,
+
+  onKeywordChange,
+
+  onCategoryChange,
+
+  onSortChange,
+
+  onRefresh,
+
+}: Props) {
 
   return (
+
     <div className="container search-bar">
 
-      {/* Ô tìm kiếm sản phẩm */}
-      <input
-        type="text"
+      {/* Ô tìm kiếm có nút X và Refresh */}
+      <SearchInput
+
+        value={keyword}
+
+        onChange={onKeywordChange}
+
+        onRefresh={onRefresh}
+
+        loading={loading}
+
         placeholder="Tìm sản phẩm..."
-        value={props.keyword}
-        onChange={(e) =>
-          props.onKeywordChange(e.target.value)
-        }
+
       />
 
-      {/* Danh sách lựa chọn danh mục */}
+      {/* Bộ lọc danh mục */}
       <select
-        value={props.categoryId}
-        onChange={(e) =>
-          props.onCategoryChange(e.target.value)
-        }
+
+        value={categoryId}
+
+        aria-label="Lọc theo danh mục"
+
+        onChange={(e) => {
+
+          onCategoryChange(e.target.value);
+
+        }}
+
       >
 
-        {/* Hiển thị tất cả danh mục */}
         <option value="">
+
           Tất cả danh mục
+
         </option>
 
-        {/* Duyệt danh sách danh mục từ API */}
-        {props.categories.map((category) => (
+        {/* Duyệt danh mục từ Backend */}
+        {categories.map((category) => (
+
           <option
+
             key={category.id}
-            value={category.id}
+
+            value={String(category.id)}
+
           >
+
             {category.name}
+
           </option>
+
         ))}
 
       </select>
 
-      {/* Danh sách lựa chọn kiểu sắp xếp */}
+      {/* Bộ lọc sắp xếp */}
       <select
-        value={props.sort}
-        onChange={(e) =>
-          props.onSortChange(
+
+        value={sort}
+
+        aria-label="Sắp xếp sản phẩm"
+
+        onChange={(e) => {
+
+          onSortChange(
             e.target.value as ProductSort
-          )
-        }
+          );
+
+        }}
+
       >
 
-        {/* Sắp xếp sản phẩm mới nhất */}
         <option value="newest">
+
           Mới nhất
+
         </option>
 
-        {/* Sắp xếp giá tăng dần */}
+        <option value="oldest">
+
+          Cũ nhất
+
+        </option>
+
+        <option value="name_asc">
+
+          Tên A-Z
+
+        </option>
+
+        <option value="name_desc">
+
+          Tên Z-A
+
+        </option>
+
         <option value="price_asc">
-          Giá tăng dần
+
+          Giá thấp đến cao
+
         </option>
 
-        {/* Sắp xếp giá giảm dần */}
         <option value="price_desc">
-          Giá giảm dần
+
+          Giá cao đến thấp
+
         </option>
 
       </select>
 
     </div>
+
   );
+
 }

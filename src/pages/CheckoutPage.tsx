@@ -1,19 +1,19 @@
+
+
 // Import Hook quản lý state và khóa gửi đơn
 import { useState, useRef } from "react";
 
-// Import kiểu dữ liệu sự kiện form
+// Import kiểu dữ liệu sự kiện
 import type { FormEvent } from "react";
 
 // Import công cụ điều hướng
-import {
-  Link,
-  useNavigate
-} from "react-router";
+import { Link, useNavigate } from "react-router";
 
-// Import Hook giỏ hàng
+// Import Hook giỏ hàng và xác thực
 import { useCart } from "../hooks/useCart";
+import { useAuth } from "../hooks/useAuth";
 
-// Import hàm tạo đơn hàng
+// Import API đặt hàng
 import { createOrder } from "../services/orderService";
 
 // Import hàm xử lý lỗi
@@ -22,88 +22,93 @@ import { getErrorMessage } from "../services/api";
 // Import hàm định dạng tiền
 import { formatPrice } from "../utils/format";
 
-// LAB 8: Import Hook xác thực
-import { useAuth } from "../hooks/useAuth";
-
+// Import kiểu dữ liệu thanh toán
 import type { PaymentMethod } from "../types/api";
 
-import "../styles/payment.css";
+// Import CSS mới
+import "../styles/checkout.css";
 
 // ==========================================
-// KHAI BÁO KIỂU DỮ LIỆU FORM
+// 1. KHAI BÁO KIỂU DỮ LIỆU
 // ==========================================
 
 type FormData = {
-  customerName: string;  // Họ tên khách hàng
-  phone: string;         // Số điện thoại
-  address: string;       // Địa chỉ giao hàng
+  customerName: string;
+  phone: string;
+  address: string;
 };
 
-
 // ==========================================
-// COMPONENT TRANG ĐẶT HÀNG
+// 2. COMPONENT TRANG THANH TOÁN
 // ==========================================
 
 export default function CheckoutPage() {
 
-  // Lấy sản phẩm, tổng tiền và hàm xóa giỏ
+  // Lấy thông tin giỏ hàng
   const { items, total, clear } = useCart();
 
-  // LAB 8: Lấy thông tin tài khoản hiện tại
+  // Lấy thông tin khách hàng
   const { user } = useAuth();
 
-  // Hook điều hướng
+  // Hook chuyển trang
   const navigate = useNavigate();
 
-  // State lưu thông tin khách hàng
+  // Khởi tạo thông tin giao hàng từ tài khoản
   const [form, setForm] = useState<FormData>({
-
-    // LAB 8: Tự động điền họ tên tài khoản đăng nhập
     customerName: user?.fullName ?? "",
-
-    // Số điện thoại mặc định trống
     phone: user?.phone ?? "",
-
-    // Địa chỉ giao hàng mặc định trống
     address: user?.address ?? "",
-
   });
 
-  // State lưu lỗi của từng ô nhập
+  // Lưu lỗi kiểm tra dữ liệu
   const [errors, setErrors] =
     useState<Partial<FormData>>({});
 
-  // State kiểm tra đang gửi đơn hàng
+  // Trạng thái gửi đơn hàng
   const [submitting, setSubmitting] =
     useState(false);
 
-  // State lưu thông báo lỗi từ Backend
+  // Lỗi trả về từ Backend
   const [serverError, setServerError] =
     useState("");
 
-  // Ngăn người dùng gửi đơn nhiều lần liên tiếp
+  // Khóa tránh gửi nhiều đơn hàng
   const submitLock = useRef(false);
 
-  // Mặc định thanh toán khi nhận hàng
+  // Mặc định sử dụng COD
   const [paymentMethod, setPaymentMethod] =
-  useState<PaymentMethod>("cod");
+    useState<PaymentMethod>("cod");
+
+  // Tính tổng số lượng sản phẩm
+  const totalQuantity = items.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   // ==========================================
-  // 1. KIỂM TRA GIỎ HÀNG
+  // 3. KIỂM TRA GIỎ HÀNG RỖNG
   // ==========================================
 
-  // Không cho đặt hàng nếu giỏ hàng rỗng
   if (items.length === 0) {
 
     return (
-      <div className="container status">
+      <div className="container pxh-checkout-empty">
 
-        {/* Thông báo giỏ hàng rỗng */}
-        <p>Giỏ hàng đang trống.</p>
+        <div className="pxh-checkout-empty-icon">
+          🛒
+        </div>
 
-        {/* Quay về trang chủ */}
-        <Link to="/">
-          ← Tiếp tục mua sắm
+        <h2>Giỏ hàng đang trống</h2>
+
+        <p>
+          Hãy chọn sản phẩm trước khi đặt hàng.
+        </p>
+
+        <Link
+          to="/"
+          className="pxh-checkout-submit"
+        >
+          Tiếp tục mua sắm
         </Link>
 
       </div>
@@ -111,24 +116,22 @@ export default function CheckoutPage() {
 
   }
 
-
   // ==========================================
-  // 2. XỬ LÝ THAY ĐỔI Ô NHẬP
+  // 4. CẬP NHẬT THÔNG TIN GIAO HÀNG
   // ==========================================
 
-  // Hàm cập nhật thông tin khách hàng
   const handleChange = (
     name: keyof FormData,
     value: string
   ) => {
 
-    // Cập nhật trường dữ liệu tương ứng
+    // Cập nhật giá trị ô nhập
     setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
 
-    // Xóa thông báo lỗi của trường đang nhập
+    // Xóa lỗi khi người dùng chỉnh sửa
     setErrors((prev) => ({
       ...prev,
       [name]: undefined,
@@ -136,430 +139,579 @@ export default function CheckoutPage() {
 
   };
 
-
   // ==========================================
-  // 3. KIỂM TRA DỮ LIỆU FORM
+  // 5. KIỂM TRA DỮ LIỆU
   // ==========================================
 
-  // Hàm kiểm tra thông tin đặt hàng
   const validate = (): boolean => {
 
-    // Tạo đối tượng chứa các lỗi
     const e: Partial<FormData> = {};
 
-    // Kiểm tra họ tên có ít nhất 2 ký tự
+    // Kiểm tra họ tên
     if (form.customerName.trim().length < 2) {
-
-      // Lưu lỗi họ tên
-      e.customerName = "Nhập họ tên";
-
+      e.customerName = "Vui lòng nhập họ tên";
+    } else if (form.customerName.trim().length > 100) {
+      e.customerName = "Họ tên tối đa 100 ký tự";
     }
 
-    // Kiểm tra số điện thoại gồm 10 số, bắt đầu bằng 0
+    // Kiểm tra số điện thoại
     if (!/^0\d{9}$/.test(form.phone.trim())) {
-
-      // Lưu lỗi số điện thoại
       e.phone =
         "Số điện thoại gồm 10 số, bắt đầu bằng 0";
-
     }
 
-    // Kiểm tra địa chỉ có ít nhất 5 ký tự
+    // Kiểm tra địa chỉ
     if (form.address.trim().length < 5) {
-
-      // Lưu lỗi địa chỉ
-      e.address = "Nhập địa chỉ giao hàng";
-
+      e.address = "Vui lòng nhập địa chỉ giao hàng";
+    } else if (form.address.trim().length > 255) {
+      e.address = "Địa chỉ tối đa 255 ký tự";
     }
 
-    // Lưu thông báo lỗi vào state
+    // Lưu lỗi
     setErrors(e);
 
-    // Trả về true nếu không có lỗi
     return Object.keys(e).length === 0;
 
   };
 
-
   // ==========================================
-  // 4. XỬ LÝ GỬI ĐƠN HÀNG
+  // 6. XỬ LÝ ĐẶT HÀNG
   // ==========================================
 
-  // Hàm xử lý sự kiện submit form
   const handleSubmit = async (e: FormEvent) => {
 
-    // Ngăn trình duyệt tải lại trang
+    // Ngăn tải lại trang
     e.preventDefault();
 
-    // LAB 8: Kiểm tra người dùng đã đăng nhập chưa
+    // Yêu cầu đăng nhập
     if (!user) {
 
-      // Chuyển đến trang đăng nhập
       navigate("/login", {
         replace: true,
         state: {
-          from: "/checkout"
-        }
+          from: "/checkout",
+        },
       });
 
-      // Dừng xử lý đặt hàng
       return;
-
     }
 
-    // Dừng nếu đơn hàng đang được gửi
+    // Ngăn gửi đơn nhiều lần
     if (submitLock.current) return;
 
-    // Dừng nếu dữ liệu form không hợp lệ
+    // Kiểm tra dữ liệu
     if (!validate()) return;
 
-    // Khóa thao tác gửi đơn
+    // Khóa thao tác
     submitLock.current = true;
 
-    // Bật trạng thái đang gửi
     setSubmitting(true);
-
-    // Xóa thông báo lỗi cũ
     setServerError("");
 
     try {
 
-      // Gọi API tạo đơn hàng
-      // LAB 8: Axios tự động gắn JWT vào request
+      // Gửi đơn hàng đến Backend
       const order = await createOrder({
 
-        // Họ tên khách hàng
         customerName: form.customerName.trim(),
-
-        // Số điện thoại khách hàng
         phone: form.phone.trim(),
-
-        // Địa chỉ giao hàng
         address: form.address.trim(),
 
-        // Phương thức thanh toán được chọn
+        // Phương thức COD hoặc payOS
         paymentMethod,
 
-        // Gửi danh sách mã sản phẩm và số lượng
+        // Backend tự tính tổng tiền sản phẩm
         items: items.map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
         })),
-
-        // Không gửi userId từ Client
-        // Backend tự lấy userId từ JWT
 
       });
 
       // Xóa giỏ hàng sau khi Backend tạo đơn thành công
       clear();
 
-      // Chuyển đến trang xác nhận đơn hàng
-      navigate(`/orders/${order.id}`, {
-        replace: true,
-      });
+      // Kiểm tra phương thức thanh toán từ Backend
+      if (
+        order.paymentMethod === "payos" &&
+        order.paymentStatus === "unpaid" &&
+        order.status === "pending"
+      ) {
+
+        // Thanh toán online sẽ chuyển thẳng đến trang QR
+        navigate(`/payment/${order.id}`, {
+          replace: true,
+        });
+
+      } else {
+
+        // COD chuyển đến trang đặt hàng thành công
+        navigate(`/orders/${order.id}`, {
+          replace: true,
+        });
+
+      }
 
     } catch (err) {
 
-      // Hiển thị thông báo lỗi từ Backend
+      // Hiển thị thông báo lỗi
       setServerError(getErrorMessage(err));
 
     } finally {
 
-      // Mở khóa thao tác gửi đơn
+      // Mở khóa thao tác
       submitLock.current = false;
-
-      // Tắt trạng thái đang gửi
       setSubmitting(false);
 
     }
 
   };
 
-
   // ==========================================
-  // 5. HIỂN THỊ GIAO DIỆN
+  // 7. HIỂN THỊ GIAO DIỆN
   // ==========================================
 
   return (
-    <div className="container checkout">
+    <div className="container pxh-checkout-page">
 
-      {/* Form nhập thông tin giao hàng */}
-      <form
-        className="form checkout-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
+      {/* Đường dẫn điều hướng */}
+      <div className="pxh-checkout-breadcrumb">
 
-        <h2>Thông tin giao hàng</h2>
+        <Link to="/">Trang chủ</Link>
 
-        {/* LAB 8: Hiển thị tài khoản đang đặt hàng */}
-        {user && (
-          <div className="checkout-account">
+        <span>/</span>
 
-            {/* Họ tên tài khoản */}
-            <strong>
-              Tài khoản: {user.fullName}
-            </strong>
+        <Link to="/cart">Giỏ hàng</Link>
 
-            {/* Email tài khoản */}
-            <p>{user.email}</p>
+        <span>/</span>
 
-          </div>
-        )}
+        <span>Thanh toán</span>
 
+      </div>
 
-        {/* ==========================================
-            Ô NHẬP HỌ TÊN
-            ========================================== */}
+      {/* Tiêu đề trang */}
+      <div className="pxh-checkout-heading">
 
-        <label>
+        <div>
+          <h1>Thanh toán</h1>
 
-          Họ tên
-
-          <input
-            type="text"
-            placeholder="Nhập họ và tên"
-            value={form.customerName}
-            disabled={submitting}
-            onChange={(e) =>
-              handleChange(
-                "customerName",
-                e.target.value
-              )
-            }
-          />
-
-          {/* Hiển thị lỗi họ tên */}
-          {errors.customerName && (
-            <small className="error">
-              {errors.customerName}
-            </small>
-          )}
-
-        </label>
-
-
-        {/* ==========================================
-            Ô NHẬP SỐ ĐIỆN THOẠI
-            ========================================== */}
-
-        <label>
-
-          Số điện thoại
-
-          <input
-            type="tel"
-            placeholder="Nhập số điện thoại"
-            value={form.phone}
-            disabled={submitting}
-            onChange={(e) =>
-              handleChange(
-                "phone",
-                e.target.value
-              )
-            }
-          />
-
-          {/* Hiển thị lỗi số điện thoại */}
-          {errors.phone && (
-            <small className="error">
-              {errors.phone}
-            </small>
-          )}
-
-        </label>
-
-
-        {/* ==========================================
-            Ô NHẬP ĐỊA CHỈ GIAO HÀNG
-            ========================================== */}
-
-        <label>
-
-          Địa chỉ giao hàng
-
-          <textarea
-            rows={3}
-            placeholder="Nhập địa chỉ nhận hàng"
-            value={form.address}
-            disabled={submitting}
-            onChange={(e) =>
-              handleChange(
-                "address",
-                e.target.value
-              )
-            }
-          />
-
-          {/* Hiển thị lỗi địa chỉ */}
-          {errors.address && (
-            <small className="error">
-              {errors.address}
-            </small>
-          )}
-
-        </label>
-
-        {/* Phương thức thanh toán */}
-<fieldset className="pxh-payment-methods">
-
-<legend>Phương thức thanh toán</legend>
-
-{/* Thanh toán COD */}
-<label
-  className={
-    `pxh-payment-option ${
-      paymentMethod === "cod"
-        ? "selected"
-        : ""
-    }`
-  }
->
-
-  <input
-    type="radio"
-    name="paymentMethod"
-    value="cod"
-    checked={paymentMethod === "cod"}
-    disabled={submitting}
-    onChange={() => setPaymentMethod("cod")}
-  />
-
-  <span className="pxh-payment-icon">🚚</span>
-
-  <span>
-    <strong>
-      Thanh toán khi nhận hàng
-    </strong>
-
-    <small>
-      Thanh toán tiền mặt khi nhận sản phẩm.
-    </small>
-  </span>
-
-</label>
-
-{/* Thanh toán payOS */}
-<label
-  className={
-    `pxh-payment-option ${
-      paymentMethod === "payos"
-        ? "selected"
-        : ""
-    }`
-  }
->
-
-  <input
-    type="radio"
-    name="paymentMethod"
-    value="payos"
-    checked={paymentMethod === "payos"}
-    disabled={submitting}
-    onChange={() => setPaymentMethod("payos")}
-  />
-
-  <span className="pxh-payment-icon">💳</span>
-
-  <span>
-
-    <strong>
-      Thanh toán online bằng payOS
-    </strong>
-
-    <small>
-      Quét mã QR bằng ứng dụng ngân hàng.
-    </small>
-
-  </span>
-
-</label>
-
-</fieldset>
-
-        {/* ==========================================
-            THÔNG BÁO LỖI VÀ NÚT ĐẶT HÀNG
-            ========================================== */}
-
-        {/* Thông báo lỗi Backend */}
-        {serverError && (
-          <p className="error">
-            {serverError}
+          <p>
+            Kiểm tra thông tin và hoàn tất đơn hàng.
           </p>
-        )}
+        </div>
 
-        {/* Nút gửi đơn hàng */}
-        <button
-          className="btn"
-          type="submit"
-          disabled={submitting}
+        <Link
+          to="/cart"
+          className="pxh-checkout-back"
         >
-
-          {/* Thay đổi nội dung khi đang gửi đơn */}
-          {submitting
-            ? "Đang gửi đơn hàng..."
-            : paymentMethod === "payos"
-              ? "Đặt hàng và thanh toán online"
-              : `Đặt hàng · ${formatPrice(total)}`}
-
-        </button>
-
-        {/* Quay về giỏ hàng */}
-        <Link to="/cart">
           ← Quay về giỏ hàng
         </Link>
 
-      </form>
+      </div>
 
+      {/* Bố cục hai cột */}
+      <div className="pxh-checkout-layout">
 
-      {/* ==========================================
-          6. KHUNG THÔNG TIN ĐƠN HÀNG
-          ========================================== */}
+        {/* =====================================
+            CỘT TRÁI: THÔNG TIN GIAO HÀNG
+        ====================================== */}
 
-      <aside className="order-summary">
+        <form
+          className="pxh-checkout-card pxh-checkout-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
 
-        {/* Hiển thị số loại sản phẩm */}
-        <h3>
-          Đơn hàng ({items.length} loại sản phẩm)
-        </h3>
+          <h2>Thông tin giao hàng</h2>
 
-        {/* Duyệt các sản phẩm trong giỏ hàng */}
-        {items.map(({ product, quantity }) => (
+          {/* Tài khoản đang đặt hàng */}
+          {user && (
 
-          <div
-            key={product.id}
-            className="order-summary-item"
+            <div className="pxh-checkout-account">
+
+              {user.avatarUrl ? (
+
+                <img
+                  src={user.avatarUrl}
+                  alt={user.fullName}
+                  className="pxh-checkout-avatar"
+                />
+
+              ) : (
+
+                <div className="pxh-checkout-avatar">
+                  {user.fullName.charAt(0).toUpperCase()}
+                </div>
+
+              )}
+
+              <div>
+
+                <strong>{user.fullName}</strong>
+
+                <p>{user.email}</p>
+
+              </div>
+
+            </div>
+
+          )}
+
+          {/* Ô nhập họ tên */}
+          <label className="pxh-checkout-field">
+
+            <span>Họ và tên *</span>
+
+            <input
+              type="text"
+              autoComplete="name"
+              placeholder="Nhập họ và tên"
+              maxLength={100}
+              value={form.customerName}
+              disabled={submitting}
+              onChange={(e) =>
+                handleChange(
+                  "customerName",
+                  e.target.value
+                )
+              }
+            />
+
+            {errors.customerName && (
+              <small className="pxh-checkout-error">
+                {errors.customerName}
+              </small>
+            )}
+
+          </label>
+
+          {/* Ô nhập số điện thoại */}
+          <label className="pxh-checkout-field">
+
+            <span>Số điện thoại *</span>
+
+            <input
+              type="tel"
+              autoComplete="tel"
+              placeholder="Nhập số điện thoại"
+              maxLength={10}
+              value={form.phone}
+              disabled={submitting}
+              onChange={(e) =>
+                handleChange("phone", e.target.value)
+              }
+            />
+
+            {errors.phone && (
+              <small className="pxh-checkout-error">
+                {errors.phone}
+              </small>
+            )}
+
+          </label>
+
+          {/* Ô nhập địa chỉ */}
+          <label className="pxh-checkout-field">
+
+            <span>Địa chỉ giao hàng *</span>
+
+            <textarea
+              rows={3}
+              autoComplete="street-address"
+              placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"
+              maxLength={255}
+              value={form.address}
+              disabled={submitting}
+              onChange={(e) =>
+                handleChange("address", e.target.value)
+              }
+            />
+
+            {errors.address && (
+              <small className="pxh-checkout-error">
+                {errors.address}
+              </small>
+            )}
+
+          </label>
+
+          {/* =====================================
+              PHƯƠNG THỨC THANH TOÁN
+          ====================================== */}
+
+          <fieldset
+            className="pxh-checkout-methods"
+            disabled={submitting}
           >
 
-            {/* Tên và số lượng sản phẩm */}
-            <span>
-              {product.name} × {quantity}
-            </span>
+            <legend>Phương thức thanh toán</legend>
 
-            {/* Thành tiền từng sản phẩm */}
-            <strong>
-              {formatPrice(
-                product.price * quantity
-              )}
-            </strong>
+            <div className="pxh-checkout-method-grid">
+
+              {/* Phương thức COD */}
+              <label
+                className={
+                  `pxh-checkout-method ${
+                    paymentMethod === "cod"
+                      ? "selected"
+                      : ""
+                  }`
+                }
+              >
+
+                <div className="pxh-checkout-method-top">
+
+                  <span className="pxh-checkout-method-icon">
+                    🚚
+                  </span>
+
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() =>
+                      setPaymentMethod("cod")
+                    }
+                  />
+
+                </div>
+
+                <strong>Thanh toán khi nhận hàng</strong>
+
+                <small>
+                  Thanh toán tiền mặt khi nhận sản phẩm.
+                </small>
+
+                <span className="pxh-checkout-method-tag">
+                  COD
+                </span>
+
+              </label>
+
+              {/* Phương thức payOS */}
+              <label
+                className={
+                  `pxh-checkout-method ${
+                    paymentMethod === "payos"
+                      ? "selected"
+                      : ""
+                  }`
+                }
+              >
+
+                <div className="pxh-checkout-method-top">
+
+                  <span className="pxh-checkout-method-icon">
+                    💳
+                  </span>
+
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value="payos"
+                    checked={paymentMethod === "payos"}
+                    onChange={() =>
+                      setPaymentMethod("payos")
+                    }
+                  />
+
+                </div>
+
+                <strong>Chuyển khoản ngân hàng</strong>
+
+                <small>
+                  Quét mã QR bằng ứng dụng ngân hàng.
+                </small>
+
+                <span className="pxh-checkout-method-tag">
+                  payOS
+                </span>
+
+              </label>
+
+            </div>
+
+          </fieldset>
+
+          {/* Thông tin phương thức đang chọn */}
+          <div className="pxh-checkout-notice">
+
+            {paymentMethod === "cod"
+              ? "Bạn sẽ thanh toán khi nhận được sản phẩm."
+              : "Vui lòng hoàn tất thanh toán chuyển khoản để đơn hàng được xử lý."}
 
           </div>
 
-        ))}
+          {/* Hiển thị lỗi Backend */}
+          {serverError && (
 
-        {/* Tổng tiền đơn hàng */}
-        <p className="order-total">
+            <p
+              className="pxh-checkout-server-error"
+              role="alert"
+            >
+              {serverError}
+            </p>
 
-          Tổng cộng
+          )}
 
-          <strong>
-            {formatPrice(total)}
-          </strong>
+          {/* Nút đặt hàng */}
+          <button
+            type="submit"
+            className="pxh-checkout-submit"
+            disabled={submitting}
+          >
 
-        </p>
+            {submitting
+              ? "Đang xử lý đơn hàng..."
+              : `${
+                  paymentMethod === "payos"
+                    ? "Đặt hàng và thanh toán"
+                    : "Đặt hàng"
+                } · ${formatPrice(total)}`}
 
-      </aside>
+          </button>
+
+        </form>
+
+        {/* =====================================
+            CỘT PHẢI: TÓM TẮT ĐƠN HÀNG
+        ====================================== */}
+
+        <aside className="pxh-checkout-card pxh-checkout-summary">
+
+          <div className="pxh-checkout-summary-heading">
+
+            <h2>Đơn hàng của bạn</h2>
+
+            <span>
+              {totalQuantity} sản phẩm
+            </span>
+
+          </div>
+
+          {/* Danh sách sản phẩm */}
+          <div className="pxh-checkout-products">
+
+            {items.map(({ product, quantity }) => (
+
+              <div
+                key={product.id}
+                className="pxh-checkout-product"
+              >
+
+                {/* Ảnh sản phẩm */}
+                <div className="pxh-checkout-product-photo">
+
+                  {product.image ? (
+
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
+                    />
+
+                  ) : (
+
+                    <span>📦</span>
+
+                  )}
+
+                  {/* Số lượng trên ảnh */}
+                  <span className="pxh-checkout-quantity">
+                    {quantity}
+                  </span>
+
+                </div>
+
+                {/* Tên và đơn giá */}
+                <div className="pxh-checkout-product-info">
+
+                  <Link to={`/products/${product.id}`}>
+                    {product.name}
+                  </Link>
+
+                  <p>
+                    Đơn giá: {formatPrice(product.price)}
+                  </p>
+
+                  <small>
+                    Số lượng: {quantity}
+                  </small>
+
+                </div>
+
+                {/* Thành tiền */}
+                <strong className="pxh-checkout-line-total">
+
+                  {formatPrice(
+                    product.price * quantity
+                  )}
+
+                </strong>
+
+              </div>
+
+            ))}
+
+          </div>
+
+          {/* Tổng hợp số tiền */}
+          <div className="pxh-checkout-calculation">
+
+            <div className="pxh-checkout-calculation-row">
+
+              <span>Tạm tính</span>
+
+              <strong>{formatPrice(total)}</strong>
+
+            </div>
+
+            <div className="pxh-checkout-calculation-row">
+
+              <span>Tổng số lượng</span>
+
+              <span>{totalQuantity} sản phẩm</span>
+
+            </div>
+
+          </div>
+
+          {/* Tổng thanh toán */}
+          <div className="pxh-checkout-grand-total">
+
+            <span>Tổng thanh toán</span>
+
+            <strong>{formatPrice(total)}</strong>
+
+          </div>
+
+          {/* Phương thức thanh toán hiện tại */}
+          <div className="pxh-checkout-summary-method">
+
+            <span>
+              {paymentMethod === "cod" ? "🚚" : "💳"}
+            </span>
+
+            <span>
+              {paymentMethod === "cod"
+                ? "Thanh toán khi nhận hàng"
+                : "Chuyển khoản qua payOS"}
+            </span>
+
+          </div>
+
+          {/* Chỉnh sửa giỏ hàng */}
+          <Link
+            to="/cart"
+            className="pxh-checkout-edit-cart"
+          >
+            Chỉnh sửa giỏ hàng
+          </Link>
+
+        </aside>
+
+      </div>
 
     </div>
   );

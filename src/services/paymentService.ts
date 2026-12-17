@@ -1,24 +1,35 @@
+
+// Import Axios instance
 import { api } from "./api";
 
-import type { Order } from "../types/api";
+// Import kiểu dữ liệu
+import type {
+  Order,
+  PayOSPaymentInfo,
+} from "../types/api";
 
-// Tạo đường dẫn thanh toán
+// ==========================================
+// 1. TẠO HOẶC LẤY THÔNG TIN QR
+// ==========================================
+
 export async function createPaymentLink(
   orderId: number
-): Promise<{ checkoutUrl: string }> {
+): Promise<PayOSPaymentInfo> {
 
-  const res = await api.post<{
-    checkoutUrl: string;
-  }>(
+  const res = await api.post<PayOSPaymentInfo>(
     `/payments/${orderId}/link`,
     {},
     { timeout: 30000 }
   );
 
   return res.data;
+
 }
 
-// Đồng bộ trạng thái với payOS
+// ==========================================
+// 2. ĐỒNG BỘ TRẠNG THÁI THANH TOÁN
+// ==========================================
+
 export async function syncPayment(
   orderId: number
 ): Promise<Order> {
@@ -30,9 +41,13 @@ export async function syncPayment(
   );
 
   return res.data;
+
 }
 
-// Hủy thanh toán
+// ==========================================
+// 3. HỦY THANH TOÁN
+// ==========================================
+
 export async function cancelPayment(
   orderId: number
 ): Promise<Order> {
@@ -44,4 +59,5 @@ export async function cancelPayment(
   );
 
   return res.data;
+
 }

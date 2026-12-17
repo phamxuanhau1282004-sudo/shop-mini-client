@@ -1,12 +1,9 @@
-// Import các Hook React
+// Import Hook React
 import {
   useEffect,
   useState,
   useCallback,
 } from "react";
-
-// Import component thanh toán payOS
-import PayOSPayment from "../components/PayOSPayment";
 
 // Import công cụ điều hướng
 import { Link, useParams } from "react-router";
@@ -17,18 +14,24 @@ import type { Order } from "../types/api";
 // Import API lấy chi tiết đơn hàng
 import { getOrderById } from "../services/orderService";
 
-// Import hàm xử lý lỗi
+// Import hàm hỗ trợ
 import { getErrorMessage } from "../services/api";
-
-// Import hàm định dạng tiền
 import { formatPrice } from "../utils/format";
 
-// Import CSS thanh toán
-import "../styles/payment.css";
+// Import component thanh toán payOS
+import PayOSPayment from "../components/PayOSPayment";
 
+// Import component ảnh sản phẩm
+import OrderItemImage
+  from "../components/account/OrderItemImage";
+
+// Import CSS
+import "../styles/payment.css";
+import "../styles/order-detail.css";
+import "../styles/order-success.css";
 
 // ==========================================
-// KHAI BÁO KIỂU DỮ LIỆU
+// 1. KIỂU DỮ LIỆU
 // ==========================================
 
 type OrderResult = {
@@ -37,9 +40,8 @@ type OrderResult = {
   error?: string;
 };
 
-
 // ==========================================
-// TÊN TRẠNG THÁI ĐƠN HÀNG
+// 2. TÊN TRẠNG THÁI ĐƠN HÀNG
 // ==========================================
 
 const statusNames: Record<string, string> = {
@@ -50,9 +52,8 @@ const statusNames: Record<string, string> = {
   cancelled: "Đã hủy",
 };
 
-
 // ==========================================
-// TÊN PHƯƠNG THỨC THANH TOÁN
+// 3. PHƯƠNG THỨC THANH TOÁN
 // ==========================================
 
 const paymentMethodNames: Record<string, string> = {
@@ -61,9 +62,8 @@ const paymentMethodNames: Record<string, string> = {
   sepay: "SePay",
 };
 
-
 // ==========================================
-// TÊN TRẠNG THÁI THANH TOÁN
+// 4. TRẠNG THÁI THANH TOÁN
 // ==========================================
 
 const paymentStatusNames: Record<string, string> = {
@@ -73,34 +73,29 @@ const paymentStatusNames: Record<string, string> = {
   refunded: "Đã hoàn tiền",
 };
 
-
 // ==========================================
-// COMPONENT TRANG XÁC NHẬN ĐƠN HÀNG
+// 5. COMPONENT KẾT QUẢ ĐƠN HÀNG
 // ==========================================
 
 export default function OrderSuccessPage() {
 
-  // Lấy ID đơn hàng từ URL
   const { id } = useParams();
 
-  // State lưu thông tin đơn hàng
   const [result, setResult] =
     useState<OrderResult | null>(null);
 
-
-  // ==========================================
-  // 1. ĐỒNG BỘ THÔNG TIN THANH TOÁN
-  // ==========================================
-
-  // Phải khai báo Hook trước các câu lệnh return
+  // Đồng bộ thông tin sau khi kiểm tra thanh toán
   const handlePaymentUpdate = useCallback(
+
     (order: Order) => {
 
       setResult((previous) => {
 
-        // Không ghi đè dữ liệu nếu đã chuyển đơn hàng
+        // Không ghi đè khi đã chuyển đơn hàng
         if (previous?.id !== id) {
+
           return previous;
+
         }
 
         return {
@@ -111,23 +106,21 @@ export default function OrderSuccessPage() {
       });
 
     },
+
     [id]
+
   );
 
-
   // ==========================================
-  // 2. GỌI API LẤY CHI TIẾT ĐƠN HÀNG
+  // 6. TẢI THÔNG TIN ĐƠN HÀNG
   // ==========================================
 
   useEffect(() => {
 
-    // Kiểm soát kết quả bất đồng bộ
     let active = true;
 
-    // Gọi API lấy chi tiết đơn hàng
     getOrderById(Number(id))
 
-      // Lưu thông tin đơn hàng
       .then((order) => {
 
         if (active) {
@@ -141,7 +134,6 @@ export default function OrderSuccessPage() {
 
       })
 
-      // Xử lý lỗi từ Backend
       .catch((err) => {
 
         if (active) {
@@ -155,7 +147,6 @@ export default function OrderSuccessPage() {
 
       });
 
-    // Cleanup khi chuyển trang
     return () => {
 
       active = false;
@@ -164,233 +155,269 @@ export default function OrderSuccessPage() {
 
   }, [id]);
 
-
   // ==========================================
-  // 3. KIỂM TRA TRẠNG THÁI TẢI
+  // 7. TRẠNG THÁI ĐANG TẢI
   // ==========================================
 
   if (!result || result.id !== id) {
 
     return (
-      <p className="container status">
-        Đang tải thông tin đơn hàng...
-      </p>
+
+      <div className="container pxh-result-page">
+
+        <div className="pxh-result-loading">
+          Đang tải thông tin đơn hàng...
+        </div>
+
+      </div>
+
     );
 
   }
 
-
   // ==========================================
-  // 4. KIỂM TRA LỖI
+  // 8. XỬ LÝ LỖI
   // ==========================================
 
   if (result.error || !result.order) {
 
     return (
-      <div className="container status">
 
-        <p className="error">
-          {result.error || "Không tìm thấy đơn hàng"}
-        </p>
+      <div className="container pxh-result-page">
 
-        <Link to="/">
-          ← Về trang chủ
-        </Link>
+        <section className="pxh-result-hero">
+
+          <div className="pxh-result-icon cancelled">
+            ×
+          </div>
+
+          <h1>Không tìm thấy đơn hàng</h1>
+
+          <p>
+            {result.error || "Đơn hàng không tồn tại"}
+          </p>
+
+          <Link
+            className="pxh-result-primary"
+            to="/"
+          >
+            Về trang chủ
+          </Link>
+
+        </section>
 
       </div>
+
     );
 
   }
 
-
   // ==========================================
-  // 5. XÁC ĐỊNH TRẠNG THÁI ĐƠN HÀNG
+  // 9. XÁC ĐỊNH TRẠNG THÁI
   // ==========================================
 
-  // Lấy dữ liệu đơn hàng
   const order = result.order;
 
-  // Kiểm tra thanh toán bằng payOS
   const isPayOS =
     order.paymentMethod === "payos";
 
-  // Kiểm tra đơn hàng đã hủy
   const isCancelled =
     order.status === "cancelled";
 
-  // Kiểm tra đơn hàng đang chờ thanh toán
   const isWaitingPayment =
-    isPayOS && order.paymentStatus === "unpaid";
+    !isCancelled &&
+    isPayOS &&
+    order.paymentStatus === "unpaid";
 
-  // Kiểm tra đơn cần đối soát
   const needsRefund =
     order.paymentStatus === "refund_required";
 
-  // Xác định nội dung thông báo
+  const isRefunded =
+    order.paymentStatus === "refunded";
+
+  const needsReview =
+    order.payosStatus === "review";
+
+  // Kiểm tra giao dịch có cần xử lý không
+  const hasPaymentIssue =
+    needsRefund || needsReview;
+
+  // Xác định màu giao diện
+  const variant = isCancelled
+
+    ? "cancelled"
+
+    : isWaitingPayment || hasPaymentIssue
+
+      ? "waiting"
+
+      : "success";
+
+  // Tiêu đề trang
   const title = isCancelled
+
     ? "Đơn hàng đã hủy"
-    : needsRefund
+
+    : hasPaymentIssue
+
       ? "Đơn hàng cần đối soát"
+
       : isWaitingPayment
+
         ? "Đơn hàng đang chờ thanh toán"
+
         : "Đặt hàng thành công!";
 
-  // Xác định biểu tượng trạng thái
+  // Nội dung thông báo
+  const description = isCancelled
+
+    ? needsRefund
+
+      ? "Đơn hàng đã hủy và đang chờ xử lý hoàn tiền."
+
+      : isRefunded
+
+        ? "Đơn hàng đã hủy và đã được ghi nhận hoàn tiền."
+
+        : needsReview
+
+          ? "Đơn hàng đã hủy, giao dịch cần được đối soát."
+
+          : "Đơn hàng của bạn đã được hủy."
+
+    : hasPaymentIssue
+
+      ? "Giao dịch đang cần được kiểm tra và xử lý."
+
+      : isWaitingPayment
+
+        ? "Vui lòng hoàn tất thanh toán để xử lý đơn hàng."
+
+        : "Cảm ơn bạn đã mua sắm tại Shop PXH.";
+
+  // Biểu tượng trạng thái
   const icon = isCancelled
+
     ? "×"
-    : isWaitingPayment || needsRefund
+
+    : isWaitingPayment || hasPaymentIssue
+
       ? "◷"
+
       : "✓";
 
-  // Xác định class CSS
-  const iconClass = isCancelled
-    ? "pxh-payment-icon-error"
-    : isWaitingPayment || needsRefund
-      ? "pxh-payment-icon-waiting"
-      : "success-icon";
+  // Tổng số lượng sản phẩm
+  const itemCount = order.items.reduce(
 
+    (total, item) => total + item.quantity,
+
+    0
+
+  );
 
   // ==========================================
-  // 6. HIỂN THỊ GIAO DIỆN
+  // 10. HIỂN THỊ GIAO DIỆN
   // ==========================================
 
   return (
-    <div className="container order-success">
 
-      {/* Thông báo trạng thái đơn hàng */}
-      <div className="success-heading">
+    <div className="container pxh-result-page">
 
-        {/* Biểu tượng trạng thái */}
-        <div className={iconClass}>
-          {icon}
-        </div>
+      {/* Đường dẫn điều hướng */}
+      <div className="pxh-result-breadcrumb">
 
-        {/* Tiêu đề */}
-        <h1>{title}</h1>
+        <Link to="/">Trang chủ</Link>
 
-        {/* Thông báo theo trạng thái */}
-        <p>
-          {isCancelled
-            ? "Đơn hàng của bạn đã bị hủy."
-            : needsRefund
-              ? "Đơn hàng đang cần được kiểm tra và đối soát."
-              : isWaitingPayment
-                ? "Vui lòng hoàn tất thanh toán cho đơn hàng."
-                : "Cảm ơn bạn đã mua sắm tại Shop PXH."}
-        </p>
+        <span>/</span>
+
+        <Link to="/my-orders">
+          Đơn hàng của tôi
+        </Link>
+
+        <span>/</span>
+
+        <span>#{order.id}</span>
 
       </div>
 
+      {/* ====================================
+          THÔNG BÁO TRẠNG THÁI ĐƠN HÀNG
+          ==================================== */}
 
-      {/* ==========================================
-          7. KHUNG THANH TOÁN PAYOS
-      ========================================== */}
+      <section className={`pxh-result-hero ${variant}`}>
 
-      {/* Đặt bên ngoài success-heading */}
-      {isPayOS && (
+        <div className={`pxh-result-icon ${variant}`}>
+          {icon}
+        </div>
 
-        <PayOSPayment
-          order={order}
-          onUpdate={handlePaymentUpdate}
-        />
+        <h1>{title}</h1>
 
-      )}
+        <p>{description}</p>
 
+        <span
+          className={
+            `pxh-result-badge ${order.status}`
+          }
+        >
+          {statusNames[order.status] ?? order.status}
+        </span>
 
-      {/* ==========================================
-          8. THÔNG TIN ĐƠN HÀNG
-      ========================================== */}
+        <div className="pxh-result-reference">
 
-      <section className="order-info">
+          <span>
+            Mã đơn hàng: <strong>#{order.id}</strong>
+          </span>
 
-        <h2>Thông tin đơn hàng</h2>
+          <span className="pxh-result-dot">•</span>
 
-        {/* Mã đơn hàng */}
-        <p>
-          Mã đơn hàng: <strong>#{order.id}</strong>
-        </p>
+          <span>
+            {new Date(order.createdAt)
+              .toLocaleString("vi-VN")}
+          </span>
 
-        {/* Ngày đặt hàng */}
-        <p>
-          Ngày đặt:{" "}
-          {new Date(order.createdAt)
-            .toLocaleString("vi-VN")}
-        </p>
-
-        {/* Trạng thái đơn hàng */}
-        <p>
-          Trạng thái:{" "}
-          <strong>
-            {statusNames[order.status] || order.status}
-          </strong>
-        </p>
-
-        {/* Họ tên người nhận */}
-        <p>
-          Người nhận: {order.customerName}
-        </p>
-
-        {/* Số điện thoại */}
-        <p>
-          Số điện thoại: {order.phone}
-        </p>
-
-        {/* Địa chỉ giao hàng */}
-        <p>
-          Địa chỉ: {order.address}
-        </p>
-
-        {/* Phương thức thanh toán */}
-        <p>
-          Phương thức thanh toán:{" "}
-          <strong>
-            {
-              paymentMethodNames[order.paymentMethod]
-              ?? order.paymentMethod
-            }
-          </strong>
-        </p>
-
-        {/* Trạng thái thanh toán */}
-        <p>
-          Trạng thái thanh toán:{" "}
-
-          <strong
-            style={{
-              color:
-                order.paymentStatus === "paid"
-                  ? "#16a34a"
-                  : needsRefund
-                    ? "#dc2626"
-                    : order.paymentStatus === "refunded"
-                      ? "#2563eb"
-                      : "#ca8a04",
-            }}
-          >
-            {
-              paymentStatusNames[order.paymentStatus]
-              ?? order.paymentStatus
-            }
-          </strong>
-
-        </p>
+        </div>
 
       </section>
 
+      {/* ====================================
+          KHUNG THANH TOÁN PAYOS
+          ==================================== */}
 
-      {/* ==========================================
-          9. CHI TIẾT SẢN PHẨM
-      ========================================== */}
+      {/* Chỉ hiện khi còn chờ thanh toán */}
+      {isWaitingPayment && order.status === "pending" && (
 
-      <section className="order-info">
+        <div className="pxh-result-payment-panel">
 
-        <h2>Chi tiết đơn hàng</h2>
+          <PayOSPayment
 
-        <div className="order-table-wrapper">
+            order={order}
 
-          <table className="order-table">
+            onUpdate={handlePaymentUpdate}
 
-            {/* Tiêu đề bảng */}
+          />
+
+        </div>
+
+      )}
+
+      {/* ====================================
+          DANH SÁCH SẢN PHẨM
+          ==================================== */}
+
+      <section className="pxh-result-card">
+
+        <div className="pxh-result-card-heading">
+
+          <h2>📦 Sản phẩm đã đặt</h2>
+
+          <span>{itemCount} sản phẩm</span>
+
+        </div>
+
+        <div className="pxh-result-table-wrapper">
+
+          <table className="pxh-result-table">
+
             <thead>
 
               <tr>
@@ -402,29 +429,41 @@ export default function OrderSuccessPage() {
 
             </thead>
 
-            {/* Danh sách sản phẩm */}
             <tbody>
 
               {order.items.map((item) => (
 
                 <tr key={item.productId}>
 
-                  {/* Tên sản phẩm */}
-                  <td>{item.name}</td>
+                  <td>
 
-                  {/* Đơn giá tại thời điểm đặt */}
+                    <div className="pxh-result-product">
+
+                      <OrderItemImage
+                        image={item.image}
+                        name={item.name}
+                      />
+
+                      <strong>
+                        {item.name}
+                      </strong>
+
+                    </div>
+
+                  </td>
+
                   <td>
                     {formatPrice(item.unitPrice)}
                   </td>
 
-                  {/* Số lượng */}
                   <td>{item.quantity}</td>
 
-                  {/* Thành tiền */}
-                  <td>
+                  <td className="pxh-result-item-total">
+
                     {formatPrice(
                       item.unitPrice * item.quantity
                     )}
+
                   </td>
 
                 </tr>
@@ -437,41 +476,191 @@ export default function OrderSuccessPage() {
 
         </div>
 
-        {/* Tổng tiền đơn hàng */}
-        <p className="order-total">
+        {/* Tổng giá trị đơn hàng */}
+        <div className="pxh-result-total">
 
-          Tổng thanh toán
+          <span>
+            {isCancelled
+              ? "Giá trị đơn hàng"
+              : "Tổng thanh toán"}
+          </span>
 
           <strong>
             {formatPrice(order.total)}
           </strong>
 
-        </p>
+        </div>
 
       </section>
 
+      {/* ====================================
+          THÔNG TIN GIAO HÀNG VÀ THANH TOÁN
+          ==================================== */}
 
-      {/* ==========================================
-          10. CÁC NÚT ĐIỀU HƯỚNG
-      ========================================== */}
+      <div className="pxh-result-grid">
 
-      <div className="success-actions">
+        {/* Thông tin giao hàng */}
+        <section className="pxh-result-card">
 
-        {/* Quay về trang chủ */}
-        <Link className="btn" to="/">
-          Tiếp tục mua sắm
-        </Link>
+          <div className="pxh-result-card-heading">
 
-        {/* Xem lịch sử đơn hàng */}
+            <h2>🚚 Thông tin giao hàng</h2>
+
+          </div>
+
+          <dl className="pxh-result-details">
+
+            <div>
+
+              <dt>Người nhận</dt>
+
+              <dd>{order.customerName}</dd>
+
+            </div>
+
+            <div>
+
+              <dt>Số điện thoại</dt>
+
+              <dd>
+                {order.phone || "Chưa cung cấp"}
+              </dd>
+
+            </div>
+
+            <div>
+
+              <dt>Địa chỉ giao hàng</dt>
+
+              <dd>
+                {order.address || "Chưa cung cấp"}
+              </dd>
+
+            </div>
+
+          </dl>
+
+        </section>
+
+        {/* Thông tin thanh toán */}
+        <section className="pxh-result-card">
+
+          <div className="pxh-result-card-heading">
+
+            <h2>💳 Thông tin thanh toán</h2>
+
+          </div>
+
+          <dl className="pxh-result-details">
+
+            <div>
+
+              <dt>Phương thức thanh toán</dt>
+
+              <dd>
+
+                {paymentMethodNames[
+                  order.paymentMethod
+                ] ?? order.paymentMethod}
+
+              </dd>
+
+            </div>
+
+            <div>
+
+              <dt>Trạng thái thanh toán</dt>
+
+              <dd>
+
+                <span
+                  className={
+                    `pxh-result-badge ${order.paymentStatus}`
+                  }
+                >
+
+                  {paymentStatusNames[
+                    order.paymentStatus
+                  ] ?? order.paymentStatus}
+
+                </span>
+
+              </dd>
+
+            </div>
+
+            {isPayOS &&
+             order.paymentAmountReceived != null && (
+
+              <div>
+
+                <dt>Số tiền đã nhận</dt>
+
+                <dd className="pxh-result-received">
+
+                  {formatPrice(
+                    order.paymentAmountReceived
+                  )}
+
+                </dd>
+
+              </div>
+
+            )}
+
+          </dl>
+
+          {/* Thông báo cho đơn đã hủy */}
+          {isCancelled && (
+
+            <div className="pxh-result-notice">
+
+              {hasPaymentIssue
+
+                ? "Vui lòng liên hệ cửa hàng để được hỗ trợ đối soát và hoàn tiền nếu cần."
+
+                : isRefunded
+
+                  ? "Đơn hàng đã được ghi nhận hoàn tiền."
+
+                  : "Đơn hàng đã hủy, bạn không cần thanh toán thêm."}
+
+            </div>
+
+          )}
+
+        </section>
+
+      </div>
+
+      {/* ====================================
+          NÚT ĐIỀU HƯỚNG
+          ==================================== */}
+
+      <div className="pxh-result-actions">
+
         <Link
-          className="pxh-payment-secondary"
+          className="pxh-result-secondary"
           to="/my-orders"
         >
+
           Xem đơn hàng của tôi
+
+        </Link>
+
+        <Link
+          className="pxh-result-primary"
+          to="/"
+        >
+
+          Tiếp tục mua sắm
+
         </Link>
 
       </div>
 
     </div>
+
   );
+
 }

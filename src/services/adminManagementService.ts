@@ -77,3 +77,25 @@ export async function getAdminCustomerById(
 
   return res.data;
 }
+// ==========================================
+// KIỂM TRA GIAO DỊCH THANH TOÁN PAYOS
+// ==========================================
+
+export async function syncAdminOrderPayment(
+  id: number
+) {
+
+  // Yêu cầu Backend đối soát trực tiếp với payOS
+  await api.post(
+
+    `/payments/${id}/sync`,
+
+    {},
+
+    {
+      timeout: 30000,
+    }
+
+  );
+
+}

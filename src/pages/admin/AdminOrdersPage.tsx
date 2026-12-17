@@ -17,6 +17,7 @@ import {
   getAdminOrders,
   getAdminOrderById,
   updateAdminOrderStatus,
+  syncAdminOrderPayment,
 } from "../../services/adminManagementService";
 
 // Import các component dùng chung
@@ -27,12 +28,49 @@ import Pagination from "../../components/Pagination";
 import { getErrorMessage } from "../../services/api";
 import { formatPrice } from "../../utils/format";
 
+import OrderItemImage
+  from "../../components/account/OrderItemImage";
+
+import "../../styles/order-detail.css";
+
 import {
   ORDER_STATUS_LABELS,
   ORDER_TRANSITIONS,
   PAYMENT_STATUS_LABELS,
   PAYMENT_METHOD_LABELS,
 } from "../../utils/orderStatus";
+
+// ==========================================
+// KIỂM TRA QUYỀN CHUYỂN TRẠNG THÁI ĐƠN
+// ==========================================
+
+function getAllowedStatuses(
+  order: AdminOrderDetail
+): AdminOrderStatus[] {
+
+  const transitions =
+    ORDER_TRANSITIONS[order.status] ?? [];
+
+  // Không xác nhận hoặc giao đơn payOS chưa trả tiền
+  // Hoặc giao dịch đang cần đối soát
+  if (
+    order.paymentMethod === "payos" &&
+    (
+      order.paymentStatus !== "paid" ||
+      order.payosStatus === "review"
+    )
+  ) {
+
+    // Chỉ cho phép hủy nếu trạng thái đơn hỗ trợ
+    return transitions.filter(
+      (status) => status === "cancelled"
+    );
+
+  }
+
+  return [...transitions];
+
+}
 
 // Component trang quản lý đơn hàng
 export default function AdminOrdersPage() {
@@ -47,14 +85,15 @@ export default function AdminOrdersPage() {
   const [keyword, setKeyword] = useState("");
 
   const [query, setQuery] =
-    useState<AdminOrderQuery>({
-      keyword: "",
-      status: "all",
-      paymentStatus: "all",
-      sort: "newest",
-      page: 1,
-      limit: 8,
-    });
+  useState<AdminOrderQuery>({
+    keyword: "",
+    status: "all",
+    paymentStatus: "all",
+    paymentMethod: "all",
+    sort: "newest",
+    page: 1,
+    limit: 8,
+  });
 
   const [loading, setLoading] = useState(true);
   const [version, setVersion] = useState(0);
@@ -92,11 +131,15 @@ export default function AdminOrdersPage() {
 
     const timer = window.setTimeout(() => {
 
-      setQuery((prev) => ({
-        ...prev,
-        keyword: keyword.trim(),
-        page: 1,
-      }));
+      // Không gọi API lần nữa nếu từ khóa không thay đổi
+      setQuery((prev) => prev.keyword === keyword.trim()
+        ? prev
+        : {
+            ...prev,
+            keyword: keyword.trim(),
+            page: 1,
+          }
+      );
 
     }, 400);
 
@@ -130,7 +173,8 @@ export default function AdminOrdersPage() {
       .catch((err) => {
 
         if (active) {
-          setError(getErrorMessage(err));
+          setData(null);
+        setError(getErrorMessage(err));
         }
 
       })
@@ -172,34 +216,91 @@ export default function AdminOrdersPage() {
     changeFilter("keyword", "");
   };
 
+// Tải lại danh sách và giữ nguyên các bộ lọc
+const handleRefresh = () => {
+
+  setError("");
+  setMessage("");
+
+  setQuery((prev) => prev.keyword === keyword.trim()
+    ? prev
+    : {
+        ...prev,
+        keyword: keyword.trim(),
+        page: 1,
+      }
+  );
+
+  setVersion((prev) => prev + 1);
+
+};
+
   // ==========================================
   // 5. MỞ MODAL CHI TIẾT ĐƠN HÀNG
   // ==========================================
 
-  const openDetail = async (id: number) => {
+  // ==========================================
+// MỞ CHI TIẾT ĐƠN HÀNG
+// ==========================================
 
-    setDetail(null);
-    setNextStatus("");
-    setModalError("");
-    setModalOpen(true);
-    setDetailLoading(true);
+const openDetail = async (
+  id: number,
+  checkPayment = false
+) => {
 
-    try {
+  if (modalOpen || saving || detailLoading) return;
 
-      const result =
-        await getAdminOrderById(id);
+  setMessage("");
+  setDetail(null);
+  setNextStatus("");
+  setModalError("");
+  setModalOpen(true);
+  setDetailLoading(true);
 
-      setDetail(result);
+  try {
 
-    } catch (err) {
+    // Lấy thông tin đơn hàng
+    const result = await getAdminOrderById(id);
 
-      setModalError(getErrorMessage(err));
+    setDetail(result);
 
-    } finally {
+    // Đối soát nếu Admin bấm nút Kiểm tra
+    if (
+      checkPayment &&
+      result.paymentMethod === "payos"
+    ) {
 
-      setDetailLoading(false);
+      await syncAdminOrderPayment(id);
+
+      // Lấy lại trạng thái sau khi kiểm tra
+      const updated = await getAdminOrderById(id);
+
+      setDetail(updated);
+
+      setMessage(
+        `Đã kiểm tra giao dịch đơn hàng #${id}`
+      );
+
     }
-  };
+
+  } catch (err) {
+
+    setModalError(getErrorMessage(err));
+
+  } finally {
+
+    setDetailLoading(false);
+
+    // Đồng bộ lại bảng danh sách
+    if (checkPayment) {
+
+      setVersion((prev) => prev + 1);
+
+    }
+
+  }
+
+};
 
   // Đóng Modal
   const closeModal = () => {
@@ -209,6 +310,59 @@ export default function AdminOrdersPage() {
     setModalOpen(false);
     setDetail(null);
   };
+
+// ==========================================
+// ĐỐI SOÁT THANH TOÁN PAYOS
+// ==========================================
+
+const handleSyncPayment = async () => {
+
+  if (
+    !detail ||
+    saving ||
+    detailLoading ||
+    detail.paymentMethod !== "payos"
+  ) {
+
+    return;
+
+  }
+
+  const orderId = detail.id;
+
+  setSaving(true);
+  setModalError("");
+  setNextStatus("");
+
+  try {
+
+    // Kiểm tra giao dịch thông qua Backend
+    await syncAdminOrderPayment(orderId);
+
+    // Lấy lại thông tin mới nhất
+    const updated =
+      await getAdminOrderById(orderId);
+
+    setDetail(updated);
+
+    setMessage(
+      `Đã kiểm tra giao dịch đơn hàng #${orderId}`
+    );
+
+  } catch (err) {
+
+    setModalError(getErrorMessage(err));
+
+  } finally {
+
+    // Tải lại danh sách đơn hàng
+    setVersion((prev) => prev + 1);
+
+    setSaving(false);
+
+  }
+
+};
 
   // ==========================================
   // 6. CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
@@ -220,7 +374,7 @@ export default function AdminOrdersPage() {
 
     // Kiểm tra trạng thái chuyển tiếp
     if (
-      !ORDER_TRANSITIONS[detail.status]
+      !getAllowedStatuses(detail)
         .includes(nextStatus)
     ) {
 
@@ -236,7 +390,8 @@ export default function AdminOrdersPage() {
       nextStatus === "cancelled" &&
       !window.confirm(
         "Bạn có chắc muốn hủy đơn hàng? " +
-        "Sản phẩm sẽ được hoàn lại tồn kho."
+        "Sản phẩm sẽ được hoàn lại tồn kho. " +
+        "Nếu đã nhận tiền, đơn hàng có thể cần hoàn tiền."
       )
     ) {
       return;
@@ -353,7 +508,22 @@ export default function AdminOrdersPage() {
             )}
 
           </div>
-
+          {/* Nút tải lại danh sách */}
+          <button
+            type="button"
+            className="pxh-admin-order-refresh"
+            title="Tải lại danh sách"
+            aria-label="Tải lại danh sách đơn hàng"
+            disabled={loading}
+            onClick={handleRefresh}
+          >
+            <span
+              className={loading ? "is-spinning" : ""}
+              aria-hidden="true"
+            >
+              ↻
+            </span>
+          </button>
           {/* Lọc trạng thái đơn */}
           <select
             className="pxh-crud-sort"
@@ -412,6 +582,36 @@ export default function AdminOrdersPage() {
 
           </select>
 
+            {/* Lọc phương thức thanh toán */}
+            <select
+              className="pxh-crud-sort"
+              aria-label="Lọc phương thức thanh toán"
+              value={query.paymentMethod ?? "all"}
+              onChange={(e) =>
+                changeFilter(
+                  "paymentMethod",
+                  e.target.value as
+                    AdminOrderQuery["paymentMethod"]
+                )
+              }
+            >
+              <option value="all">
+                Tất cả phương thức
+              </option>
+
+              <option value="cod">
+                Thanh toán COD
+              </option>
+
+              <option value="payos">
+                Chuyển khoản payOS
+              </option>
+
+              <option value="sepay">
+                SePay (đơn cũ)
+              </option>
+            </select>
+
           {/* Sắp xếp */}
           <select
             className="pxh-crud-sort"
@@ -466,17 +666,19 @@ export default function AdminOrdersPage() {
 
               <table className="pxh-crud-table">
 
-                <thead>
-                  <tr>
-                    <th>Mã đơn</th>
-                    <th>Khách hàng</th>
-                    <th>Ngày đặt</th>
-                    <th>Tổng tiền</th>
-                    <th>Thanh toán</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
-                  </tr>
-                </thead>
+              <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Tổng tiền</th>
+                <th>Phương thức</th>
+                <th>Thanh toán</th>
+                <th>Tiền nhận qua payOS</th>
+                <th>Trạng thái đơn</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
 
                 <tbody>
 
@@ -508,6 +710,12 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td>
+                      <span className="pxh-admin-payment-method">
+                        {PAYMENT_METHOD_LABELS[order.paymentMethod]}
+                      </span>
+                    </td>
+
+                      <td>
 
                         <span
                           className={
@@ -519,6 +727,25 @@ export default function AdminOrdersPage() {
                           ]}
                         </span>
 
+                        {/* Cảnh báo giao dịch bất thường */}
+                        {order.payosStatus === "review" && (
+                          <small className="pxh-admin-payment-warning">
+                            Cần đối soát
+                          </small>
+                        )}
+
+                      </td>
+
+                      {/* Số tiền thực nhận qua payOS */}
+                      <td>
+                        {order.paymentMethod === "payos" &&
+                         order.paymentAmountReceived != null ? (
+                          <strong className="pxh-admin-received">
+                            {formatPrice(order.paymentAmountReceived)}
+                          </strong>
+                        ) : (
+                          <span className="pxh-table-subtext">—</span>
+                        )}
                       </td>
 
                       <td>
@@ -534,14 +761,27 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td>
-                        <button
-                          className="pxh-action-view"
-                          onClick={() =>
-                            openDetail(order.id)
-                          }
-                        >
-                          Xem chi tiết
-                        </button>
+                        <div className="pxh-admin-order-actions">
+                          <button
+                            type="button"
+                            className="pxh-action-view"
+                            onClick={() => openDetail(order.id)}
+                          >
+                            Xem chi tiết
+                          </button>
+
+                          {/* Đối soát trực tiếp giao dịch payOS */}
+                          {order.paymentMethod === "payos" && (
+                            <button
+                              type="button"
+                              className="pxh-admin-sync-button"
+                              disabled={detailLoading || saving}
+                              onClick={() => openDetail(order.id, true)}
+                            >
+                              ↻ Kiểm tra
+                            </button>
+                          )}
+                        </div>
                       </td>
 
                     </tr>
@@ -647,6 +887,27 @@ export default function AdminOrdersPage() {
                     {ORDER_STATUS_LABELS[detail.status]}
                   </p>
 
+                  {/* Số tiền thực nhận và cảnh báo đối soát */}
+                  {detail.paymentMethod === "payos" && (
+                    <>
+                      <p>
+                        Số tiền đã nhận:{" "}
+                        <strong className="pxh-admin-received">
+                          {detail.paymentAmountReceived != null
+                            ? formatPrice(detail.paymentAmountReceived)
+                            : "Chưa có dữ liệu"}
+                        </strong>
+                      </p>
+
+                      {detail.payosStatus === "review" && (
+                        <div className="pxh-admin-payment-alert">
+                          Giao dịch cần được đối soát trước khi
+                          tiếp tục xử lý đơn hàng.
+                        </div>
+                      )}
+                    </>
+                  )}
+
                 </section>
 
               </div>
@@ -673,7 +934,16 @@ export default function AdminOrdersPage() {
 
                       <tr key={item.productId}>
 
-                        <td>{item.name}</td>
+                        <td>
+                          <div className="pxh-order-product-cell">
+                            {/* Ảnh đại diện và tên sản phẩm */}
+                            <OrderItemImage
+                              image={item.image}
+                              name={item.name}
+                            />
+                            <strong>{item.name}</strong>
+                          </div>
+                        </td>
 
                         <td>
                           {formatPrice(item.unitPrice)}
@@ -703,8 +973,19 @@ export default function AdminOrdersPage() {
                 <strong>{formatPrice(detail.total)}</strong>
               </div>
 
-              {/* Cập nhật trạng thái */}
-              {ORDER_TRANSITIONS[detail.status].length > 0 ? (
+              {/* Cảnh báo đơn payOS chưa thanh toán */}
+              {detail.paymentMethod === "payos" &&
+               detail.paymentStatus === "unpaid" &&
+               detail.status !== "cancelled" && (
+                <div className="pxh-admin-payment-alert">
+                  Đơn hàng chưa hoàn tất thanh toán.
+                  Vui lòng kiểm tra giao dịch trước khi
+                  xác nhận hoặc giao hàng.
+                </div>
+              )}
+
+              {/* Chỉ hiển thị trạng thái được phép chuyển */}
+              {getAllowedStatuses(detail).length > 0 ? (
 
                 <div className="pxh-order-update">
 
@@ -728,9 +1009,7 @@ export default function AdminOrdersPage() {
                       Chọn trạng thái mới
                     </option>
 
-                    {ORDER_TRANSITIONS[
-                      detail.status
-                    ].map((status) => (
+                    {getAllowedStatuses(detail).map((status) => (
 
                       <option key={status} value={status}>
                         {ORDER_STATUS_LABELS[status]}
@@ -745,7 +1024,7 @@ export default function AdminOrdersPage() {
               ) : (
 
                 <p className="pxh-crud-result">
-                  Đơn hàng đã kết thúc, không thể cập nhật thêm.
+                  Hiện không có trạng thái mới được phép cập nhật.
                 </p>
 
               )}
@@ -763,7 +1042,20 @@ export default function AdminOrdersPage() {
           {/* Các nút trong Modal */}
           <div className="pxh-modal-footer">
 
+            {/* Kiểm tra giao dịch payOS */}
+            {detail?.paymentMethod === "payos" && (
+              <button
+                type="button"
+                className="pxh-admin-sync-button"
+                disabled={saving || detailLoading}
+                onClick={handleSyncPayment}
+              >
+                ↻ Kiểm tra thanh toán
+              </button>
+            )}
+
             <button
+              type="button"
               className="pxh-crud-secondary"
               disabled={saving || detailLoading}
               onClick={closeModal}
@@ -771,13 +1063,15 @@ export default function AdminOrdersPage() {
               Đóng
             </button>
 
-            {detail && (
-              ORDER_TRANSITIONS[detail.status].length > 0
-            ) && (
+            {detail &&
+             getAllowedStatuses(detail).length > 0 && (
 
               <button
                 className="pxh-crud-primary"
-                disabled={!nextStatus || saving}
+                type="button"
+                disabled={
+                  !nextStatus || saving || detailLoading
+                }
                 onClick={handleUpdateStatus}
               >
                 {saving ? "Đang cập nhật..." : "Cập nhật"}

@@ -3,10 +3,12 @@ import { useState, useEffect } from "react";
 import type { Order } from "../types/api";
 
 import {
-  createPaymentLink,
   syncPayment,
   cancelPayment,
 } from "../services/paymentService";
+
+// Import công cụ điều hướng
+import { useNavigate } from "react-router";
 
 import { getErrorMessage } from "../services/api";
 
@@ -23,6 +25,9 @@ export default function PayOSPayment({
   order,
   onUpdate,
 }: Props) {
+
+  // Hook chuyển trang
+  const navigate = useNavigate();
 
   const [busy, setBusy] = useState(false);
 
@@ -101,33 +106,26 @@ export default function PayOSPayment({
     onUpdate,
   ]);
 
-  // ==========================================
-  // CHUYỂN SANG TRANG PAYOS
-  // ==========================================
+// ==========================================
+// CHUYỂN ĐẾN TRANG THANH TOÁN SHOP PXH
+// ==========================================
 
-  const handlePay = async () => {
+const handlePay = () => {
 
-    setBusy(true);
-    setError("");
+  // Kiểm tra đơn hàng còn được thanh toán
+  if (
+    order.status !== "pending" ||
+    order.paymentStatus !== "unpaid"
+  ) {
 
-    try {
+    return;
 
-      const result = await createPaymentLink(order.id);
+  }
 
-      // Mở trang thanh toán
-      window.location.assign(result.checkoutUrl);
+  // Chuyển đến trang thanh toán nội bộ
+  navigate(`/payment/${order.id}`);
 
-    } catch (err) {
-
-      setError(getErrorMessage(err));
-
-    } finally {
-
-      setBusy(false);
-
-    }
-
-  };
+};
 
   // ==========================================
   // KIỂM TRA THỦ CÔNG
@@ -239,8 +237,8 @@ export default function PayOSPayment({
           </div>
 
           <p>
-            Sử dụng ứng dụng ngân hàng để quét mã QR
-            trên trang thanh toán payOS.
+            Đơn hàng chưa được thanh toán.
+            Bạn có thể tiếp tục thanh toán trực tiếp trên Shop PXH.
           </p>
 
           <div className="pxh-payment-actions">
@@ -250,7 +248,7 @@ export default function PayOSPayment({
               disabled={busy}
               onClick={handlePay}
             >
-              Thanh toán với payOS
+              Tiếp tục thanh toán
             </button>
 
             <button

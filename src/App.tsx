@@ -47,6 +47,9 @@ import AccountPage from "./pages/AccountPage";
 // Import CSS chung
 import "./App.css";
 
+// Import trang thanh toán payOS
+import PaymentPage from "./pages/PaymentPage";
+
 // ==========================================
 // COMPONENT ĐỊNH TUYẾN CHÍNH
 // ==========================================
@@ -107,6 +110,15 @@ export default function App() {
           element={
             <ProtectedRoute>
               <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/payment/:id"
+          element={
+            <ProtectedRoute>
+              <PaymentPage />
             </ProtectedRoute>
           }
         />

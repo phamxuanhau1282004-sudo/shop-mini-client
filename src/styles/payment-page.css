@@ -1,0 +1,558 @@
+
+/* ==========================================
+   1. BỐ CỤC TRANG THANH TOÁN
+========================================== */
+
+.pxh-pay-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+    color: #0f172a;
+  }
+  
+  .pxh-pay-page * {
+    box-sizing: border-box;
+  }
+  
+  .pxh-pay-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: #64748b;
+  }
+  
+  .pxh-pay-breadcrumb a {
+    color: #2563eb;
+    text-decoration: none;
+  }
+  
+  .pxh-pay-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+  }
+  
+  .pxh-pay-heading h1 {
+    margin: 0 0 8px;
+    font-size: 27px;
+    font-weight: 800;
+  }
+  
+  .pxh-pay-heading p {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+  }
+  
+  .pxh-pay-status {
+    display: inline-flex;
+    padding: 9px 14px;
+    border-radius: 30px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  
+  /* ==========================================
+     2. KHUNG THANH TOÁN CHÍNH
+  ========================================== */
+  
+  .pxh-pay-card {
+    padding: 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+  }
+  
+  .pxh-pay-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px 22px;
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  
+  .pxh-pay-total span {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  
+  .pxh-pay-total strong {
+    color: #dc2626;
+    font-size: 30px;
+    font-weight: 800;
+  }
+  
+  .pxh-pay-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 0.9fr)
+      minmax(0, 1.1fr);
+    gap: 35px;
+  }
+  
+  .pxh-pay-grid > div {
+    min-width: 0;
+  }
+  
+  .pxh-pay-grid h2 {
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  
+  
+  /* ==========================================
+     3. KHU VỰC QR CODE
+  ========================================== */
+  
+  .pxh-pay-qr-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .pxh-pay-qr-section p {
+    margin: 0 0 20px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  
+  .pxh-pay-qr-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 1;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(37, 99, 235, 0.08);
+  }
+  
+  .pxh-pay-qr-frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 260px;
+  }
+  
+  .pxh-pay-brands {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 20px;
+    font-size: 24px;
+  }
+  
+  .pxh-pay-brands > span {
+    color: #cbd5e1;
+    font-weight: 300;
+  }
+  
+  .pxh-pay-vietqr {
+    color: #dc2626;
+  }
+  
+  .pxh-pay-payos {
+    color: #2563eb;
+  }
+  
+  
+  /* ==========================================
+     4. ĐỒNG HỒ ĐẾM NGƯỢC
+  ========================================== */
+  
+  .pxh-pay-countdown {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 20px;
+    padding: 16px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+  }
+  
+  .pxh-pay-countdown span {
+    color: #9a3412;
+    font-size: 13px;
+  }
+  
+  .pxh-pay-countdown strong {
+    color: #ea580c;
+    font-size: 32px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  
+  /* ==========================================
+     5. THÔNG TIN CHUYỂN KHOẢN
+  ========================================== */
+  
+  .pxh-pay-transfer-box {
+    padding: 5px 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+  
+  .pxh-pay-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 17px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  
+  .pxh-pay-field:last-child {
+    border-bottom: none;
+  }
+  
+  .pxh-pay-field-label {
+    color: #64748b;
+    font-size: 13px;
+  }
+  
+  .pxh-pay-field strong {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  
+  .pxh-pay-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  
+  .pxh-pay-field strong.pxh-pay-amount-value {
+    color: #dc2626;
+    font-size: 23px;
+  }
+  
+  
+  /* ==========================================
+     6. NÚT SAO CHÉP
+  ========================================== */
+  
+  .pxh-pay-copy {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .pxh-pay-copy:hover {
+    border-color: #2563eb;
+    background: #dbeafe;
+  }
+  
+  .pxh-pay-copy-message {
+    color: #15803d;
+    font-size: 12px;
+  }
+  
+  
+  /* ==========================================
+     7. THÔNG BÁO
+  ========================================== */
+  
+  .pxh-pay-notice {
+    padding: 14px;
+    margin: 15px 0;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: #1d4ed8;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  
+  .pxh-pay-waiting {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 16px;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  
+  .pxh-pay-expired,
+  .pxh-pay-error {
+    margin: 16px 0;
+    padding: 15px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 14px;
+  }
+  
+  .pxh-pay-expired p {
+    margin: 8px 0 0;
+    line-height: 1.6;
+  }
+  
+  .pxh-pay-error p {
+    margin: 0 0 10px;
+  }
+  
+  
+  /* ==========================================
+     8. HIỆU ỨNG ĐANG TẢI
+  ========================================== */
+  
+  .pxh-pay-spinner {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: pxh-pay-spin 0.8s linear infinite;
+  }
+  
+  @keyframes pxh-pay-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  .pxh-pay-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    min-height: 350px;
+    padding: 60px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    text-align: center;
+  }
+  
+  .pxh-pay-loading > .pxh-pay-spinner {
+    width: 40px;
+    height: 40px;
+    color: #2563eb;
+    border-width: 4px;
+  }
+  
+  .pxh-pay-loading p {
+    color: #64748b;
+  }
+  
+  
+  /* ==========================================
+     9. CÁC NÚT THAO TÁC
+  ========================================== */
+  
+  .pxh-pay-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  
+  .pxh-pay-primary,
+  .pxh-pay-secondary,
+  .pxh-pay-cancel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  .pxh-pay-primary {
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    color: #ffffff;
+  }
+  
+  .pxh-pay-primary:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+  }
+  
+  .pxh-pay-secondary {
+    background: #ffffff;
+    border: 1px solid #2563eb;
+    color: #2563eb;
+  }
+  
+  .pxh-pay-secondary:hover {
+    background: #eff6ff;
+  }
+  
+  .pxh-pay-cancel {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+  }
+  
+  .pxh-pay-cancel:hover {
+    background: #fef2f2;
+  }
+  
+  .pxh-pay-primary:disabled,
+  .pxh-pay-secondary:disabled,
+  .pxh-pay-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  
+  /* ==========================================
+     10. ĐIỀU HƯỚNG CUỐI TRANG
+  ========================================== */
+  
+  .pxh-pay-footer-note {
+    margin: 18px 0 0;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  
+  .pxh-pay-back {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+  }
+  
+  .pxh-pay-back a {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 20px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  
+  .pxh-pay-back a:hover {
+    background: #eff6ff;
+  }
+  
+  
+  /* ==========================================
+     11. RESPONSIVE
+  ========================================== */
+  
+  @media (max-width: 768px) {
+  
+    .pxh-pay-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+  
+    .pxh-pay-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  
+    .pxh-pay-heading h1 {
+      font-size: 23px;
+    }
+  
+    .pxh-pay-card {
+      padding: 20px;
+    }
+  
+    .pxh-pay-total strong {
+      font-size: 25px;
+    }
+  
+  }
+  
+  @media (max-width: 480px) {
+  
+    .pxh-pay-page {
+      padding: 20px 12px 40px;
+    }
+  
+    .pxh-pay-card {
+      padding: 16px;
+    }
+  
+    .pxh-pay-actions {
+      grid-template-columns: 1fr;
+    }
+  
+    .pxh-pay-transfer-box {
+      padding: 4px 13px;
+    }
+  
+    .pxh-pay-total {
+      padding: 14px;
+    }
+  
+    .pxh-pay-field strong.pxh-pay-amount-value {
+      font-size: 19px;
+    }
+  
+    .pxh-pay-waiting {
+      align-items: flex-start;
+      font-size: 13px;
+    }
+  
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+  
+    .pxh-pay-spinner {
+      animation: none;
+    }
+  
+  }
+  

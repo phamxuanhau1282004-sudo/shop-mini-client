@@ -48,6 +48,8 @@ export type AdminOrderQuery = {
   status: AdminOrderStatus | "all";
   paymentStatus: PaymentStatus | "all";
   sort: OrderSort;
+  // Phương thức thanh toán cần lọc
+  paymentMethod?: "all" | "cod" | "payos" | "sepay";
 };
 
 // Query khách hàng
@@ -71,6 +73,14 @@ export type AdminOrder = {
   paymentMethod: "cod" | "sepay" | "payos";
   paymentStatus: PaymentStatus;
   createdAt: string;
+  // Trạng thái giao dịch tại payOS
+  payosStatus?: string | null;
+
+  // Thời điểm hết hạn thanh toán
+  paymentExpiresAt?: number | null;
+
+  // Số tiền thực nhận qua payOS
+  paymentAmountReceived?: number | null;
 };
 
 // Dữ liệu chi tiết đơn hàng
@@ -80,6 +90,7 @@ export type AdminOrderDetail = AdminOrder & {
     name: string;
     quantity: number;
     unitPrice: number;
+    image?: string | null;
   }[];
 };
 
